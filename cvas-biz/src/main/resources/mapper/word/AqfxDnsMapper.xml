@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.linkelee.biz.mapper.word.AqfxDnsMapper">
+    <select id="getDnsIpCount" resultType="java.lang.String">
+        SELECT
+            count( 1 )
+        FROM
+        (SELECT DISTINCT
+            dst_ip
+        FROM
+            `aqfx_dns`
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+        </where>
+            )a
+    </select>
+    <select id="getDnsIpFVEYCount" resultType="java.lang.String">
+        SELECT
+            count( 1 )
+        FROM
+        (SELECT DISTINCT
+            dst_ip
+        FROM
+            `aqfx_dns`
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            and country IN ( '美国', '英国', '加拿大', '澳大利亚', '新西兰' )
+        </where>
+        )a
+    </select>
+    <select id="getCountryTop" resultType="com.linkelee.api.response.word.AqfxDnsResponse">
+        SELECT
+            count(DISTINCT dst_ip) AS dst_ip,
+            country
+        FROM
+            aqfx_dns
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            and country is not null
+        </where>
+        GROUP BY
+            country
+        ORDER BY
+            dst_ip DESC
+            limit 10
+    </select>
+    <select id="getDnsIpTop" resultType="com.linkelee.api.response.word.AqfxDnsNWResponse">
+        SELECT
+            src_ip,
+            sum( qty ) AS qty
+        FROM
+            `aqfx_dns_neiwang`
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+        </where>
+        GROUP BY
+            src_ip
+        ORDER BY
+            qty DESC
+            LIMIT 10
+    </select>
+    <select id="getDnsbytesTop" resultType="com.linkelee.api.response.word.AqfxDnsNWResponse">
+        SELECT
+            src_ip,
+            src_bytes+dst_bytes AS qty
+        FROM
+            `aqfx_dns_neiwang`
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+        </where>
+        GROUP BY
+            src_ip
+        ORDER BY
+            qty DESC
+            LIMIT 10
+    </select>
+    <select id="getDnsWNIpCount" resultType="java.lang.String">
+        SELECT
+            sum( qty ) as qty
+        FROM
+            ( SELECT
+                  sum( qty ) AS qty
+              FROM
+                  `aqfx_dns_neiwang`
+              <where>
+                    1=1
+                    <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+                    <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+              </where>
+               UNION ALL
+              SELECT
+                  sum( qty ) AS qty
+              FROM
+                  `aqfx_dns_waiwang`
+                <where>
+                    1=1
+                    <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+                    <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+                </where>
+                ) a
+    </select>
+    <select id="getDnsWWIpTop" resultType="com.linkelee.api.response.word.AqfxDnsWWResponse">
+        SELECT
+            *
+        FROM
+            (
+            SELECT
+                src_ip as dst_ip,
+                sum( qty ) AS qty
+            FROM
+                `aqfx_dns_neiwang`
+            <where>
+                1=1
+                <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+                <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            </where>
+            GROUP BY
+                src_ip
+            UNION ALL
+            SELECT
+                dst_ip ,
+                sum( qty ) AS qty
+            FROM
+                `aqfx_dns_waiwang`
+            <where>
+                1=1
+                <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+                <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            </where>
+            GROUP BY
+                dst_ip
+            ) a
+        ORDER BY
+            qty DESC
+            LIMIT 10
+    </select>
+    <select id="getDnsWWIBytespTop" resultType="com.linkelee.api.response.word.AqfxDnsWWResponse">
+        SELECT
+            *
+        FROM
+            (
+            SELECT
+                src_ip as dst_ip,
+                sum( src_bytes ) + sum( dst_bytes ) AS bytes
+            FROM
+                `aqfx_dns_neiwang`
+            <where>
+                1=1
+                <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+                <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            </where>
+            GROUP BY
+                dst_ip
+            UNION ALL
+            SELECT
+                dst_ip,
+                sum( src_bytes ) + sum( dst_bytes ) AS bytes
+            FROM
+                `aqfx_dns_waiwang`
+            <where>
+                1=1
+                <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+                <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            </where>
+            GROUP BY
+                dst_ip
+            ) a
+        GROUP BY
+            bytes DESC
+            limit 10
+    </select>
+</mapper>

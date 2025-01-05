@@ -1,0 +1,3132 @@
+swagger: '2.0'
+info:
+  description: cvas
+  version: 1.0.0
+  title: cvas
+
+basePath: /cvas
+
+schemes:
+  - http
+
+#认证
+securityDefinitions:
+  api_key:
+    type: "apiKey"
+    name: "token"
+    in: "header"
+
+#定义接口数据
+paths:
+  /captcha.jpg:
+    get:
+      tags:
+        - 用户登录
+      summary: 获取验证码
+      produces:
+        - application/octet-stream
+      parameters:
+        - name: uuid
+          description: UUID
+          in: query
+          type: string
+          required: true
+  /sys/login:
+    post:
+      tags:
+        - 用户登录
+      summary: 用户登录
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 管理员对象
+          in: body
+          type: string
+          schema:
+            $ref: '#/definitions/LoginForm'
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/Login'
+  /app/appUsersLogin:
+    post:
+      tags:
+        - 用户登录
+      summary: app端用户登录
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 登录APP
+          in: body
+          type: string
+          schema:
+            $ref: '#/definitions/AppLoginForm'
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/AppLogin'
+  /app/sendMessage:
+    post:
+      tags:
+        - 用户登录
+      summary: app端发送验证码
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: app端发送验证码
+          in: body
+          type: string
+          schema:
+            $ref: '#/definitions/AppSendMsg'
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+  /sys/user/list:
+    get:
+      tags:
+        - 管理员管理
+      summary: 管理员列表
+      produces:
+        - application/json
+      parameters:
+        - name: page
+          description: 页码
+          in: query
+          type: integer
+          required: true
+        - name: limit
+          description: 每页条数
+          in: query
+          type: integer
+          required: true
+        - name: sidx
+          description: 排序字段
+          in: query
+          type: string
+        - name: order
+          description: 排序方式，如：asc、desc
+          in: query
+          type: string
+        - name: username
+          description: 用户名
+          in: query
+          type: string
+      responses:
+        '200':
+          description: 返回管理员列表
+          schema:
+            $ref: '#/definitions/SysUserEntityList'
+  /sys/user/info:
+    get:
+      tags:
+        - 管理员管理
+      summary: 当前管理员信息
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: 返回当前管理员信息
+          schema:
+            type: object
+            properties:
+              code:
+                description: 状态码 0：成功  非0：失败
+                type: integer
+                format: int32
+              user:
+                $ref: '#/definitions/SysUserEntity'
+  /sys/user/info/{userId}:
+    get:
+      tags:
+        - 管理员管理
+      summary: 获取管理员信息
+      produces:
+        - application/json
+      parameters:
+        - name: userId
+          description: 用户ID
+          in: path
+          type: integer
+          required: true
+      responses:
+        '200':
+          description: 返回管理员信息
+          schema:
+            type: object
+            properties:
+              code:
+                description: 状态码 0：成功  非0：失败
+                type: integer
+                format: int32
+              user:
+                $ref: '#/definitions/SysUserEntity'
+  /sys/user/password:
+    post:
+      tags:
+        - 管理员管理
+      summary: 修改密码
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 管理员对象
+          in: body
+          type: string
+          schema:
+            $ref: '#/definitions/PasswordForm'
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+  /sys/user/save:
+    post:
+      tags:
+        - 管理员管理
+      summary: 添加管理员
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 管理员对象
+          in: body
+          type: string
+          schema:
+            $ref: '#/definitions/SysUserEntityEdit'
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+  /sys/user/update:
+    post:
+      tags:
+        - 管理员管理
+      summary: 修改管理员
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 管理员对象
+          in: body
+          type: string
+          schema:
+            $ref: '#/definitions/SysUserEntityEdit'
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+  /sys/user/delete:
+    post:
+      tags:
+        - 管理员管理
+      summary: 删除管理员
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 用户ID列表
+          in: body
+          type: array
+          items:
+            type: integer
+            format: int64
+            default: 0
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+
+  /sys/role/list:
+    get:
+      tags:
+        - 角色管理
+      summary: 角色列表
+      produces:
+        - application/json
+      parameters:
+        - name: page
+          description: 页码
+          in: query
+          type: integer
+          required: true
+        - name: limit
+          description: 每页条数
+          in: query
+          type: integer
+          required: true
+        - name: sidx
+          description: 排序字段
+          in: query
+          type: string
+        - name: order
+          description: 排序方式，如：asc、desc
+          in: query
+          type: string
+        - name: roleName
+          description: 角色名
+          in: query
+          type: string
+      responses:
+        '200':
+          description: 返回角色列表
+          schema:
+            $ref: '#/definitions/SysRoleEntityList'
+  /sys/role/select:
+    get:
+      tags:
+        - 角色管理
+      summary: 当前账号角色列表
+      description: 如果是超级管理员，则能查询所有的角色列表
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: 返回角色列表
+          schema:
+            type: object
+            properties:
+              code:
+                description: 状态码 0：成功  非0：失败
+                type: integer
+                format: int32
+              list:
+                type: array
+                items:
+                  $ref: '#/definitions/SysRoleEntity'
+  /sys/role/info/{roleId}:
+    get:
+      tags:
+        - 角色管理
+      summary: 获取角色信息
+      produces:
+        - application/json
+      parameters:
+        - name: roleId
+          description: 角色ID
+          in: path
+          type: integer
+          required: true
+      responses:
+        '200':
+          description: 返回角色信息
+          schema:
+            type: object
+            properties:
+              code:
+                description: 状态码 0：成功  非0：失败
+                type: integer
+                format: int32
+              role:
+                $ref: '#/definitions/SysRoleEntity'
+  /sys/role/save:
+    post:
+      tags:
+        - 角色管理
+      summary: 添加角色
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 角色对象
+          in: body
+          type: string
+          schema:
+            $ref: '#/definitions/SysRoleEntityEdit'
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+  /sys/role/update:
+    post:
+      tags:
+        - 角色管理
+      summary: 修改角色
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 角色对象
+          in: body
+          type: string
+          schema:
+            $ref: '#/definitions/SysRoleEntityEdit'
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+  /sys/role/delete:
+    post:
+      tags:
+        - 角色管理
+      summary: 删除角色
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 角色ID列表
+          in: body
+          type: array
+          items:
+            type: integer
+            format: int64
+            default: 0
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+
+  /sys/menu/nav:
+    get:
+      tags:
+        - 菜单管理
+      summary: 导航菜单列表
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: 返回导航菜单列表
+          schema:
+            type: object
+            properties:
+              code:
+                description: 状态码 0：成功  非0：失败
+                type: integer
+                format: int32
+              menuList:
+                description: 菜单列表
+                type: array
+                items:
+                  $ref: '#/definitions/SysMenuEntity'
+              permissions:
+                description: 权限列表
+                type: array
+                items:
+                  type: string
+  /sys/menu/list:
+    get:
+      tags:
+        - 菜单管理
+      summary: 菜单列表
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: 返回菜单列表
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/SysMenuEntity'
+  /sys/menu/select:
+    get:
+      tags:
+        - 菜单管理
+      summary: 选择菜单
+      description: 添加、修改菜单的时候，选择上级菜单接口
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: 返回菜单列表
+          schema:
+            type: object
+            properties:
+              code:
+                description: 状态码 0：成功  非0：失败
+                type: integer
+                format: int32
+              menuList:
+                description: 菜单列表
+                type: array
+                items:
+                  $ref: '#/definitions/SysMenuEntity'
+  /sys/menu/info/{menuId}:
+    get:
+      tags:
+        - 菜单管理
+      summary: 获取菜单信息
+      produces:
+        - application/json
+      parameters:
+        - name: menuId
+          description: 菜单ID
+          in: path
+          type: integer
+          required: true
+      responses:
+        '200':
+          description: 返回菜单信息
+          schema:
+            type: object
+            properties:
+              code:
+                description: 状态码 0：成功  非0：失败
+                type: integer
+                format: int32
+              menu:
+                description: 菜单信息
+                $ref: '#/definitions/SysMenuEntity'
+  /sys/menu/save:
+    post:
+      tags:
+        - 菜单管理
+      summary: 添加菜单
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 菜单对象
+          in: body
+          type: string
+          schema:
+            $ref: '#/definitions/SysMenuEntityEdit'
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+  /sys/menu/update:
+    post:
+      tags:
+        - 菜单管理
+      summary: 修改菜单
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 菜单对象
+          in: body
+          type: string
+          schema:
+            $ref: '#/definitions/SysMenuEntityEdit'
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+  /sys/menu/delete/{menuId}:
+    post:
+      tags:
+        - 菜单管理
+      summary: 删除菜单
+      produces:
+        - application/json
+      parameters:
+        - name: menuId
+          description: 菜单ID
+          in: path
+          type: integer
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+
+  /sys/log/list:
+    get:
+      tags:
+        - 系统日志
+      summary: 日志列表
+      produces:
+        - application/json
+      parameters:
+        - name: page
+          description: 页码
+          in: query
+          type: integer
+          required: true
+        - name: limit
+          description: 每页条数
+          in: query
+          type: integer
+          required: true
+        - name: sidx
+          description: 排序字段
+          in: query
+          type: string
+        - name: order
+          description: 排序方式，如：asc、desc
+          in: query
+          type: string
+        - name: key
+          description: 用户名或用户操作
+          in: query
+          type: string
+      responses:
+        '200':
+          description: 返回日志列表
+          schema:
+            $ref: '#/definitions/SysLogEntityList'
+
+  /sys/config/list:
+    get:
+      tags:
+        - 参数管理
+      summary: 参数列表
+      produces:
+        - application/json
+      parameters:
+        - name: page
+          description: 页码
+          in: query
+          type: integer
+          required: true
+        - name: limit
+          description: 每页条数
+          in: query
+          type: integer
+          required: true
+        - name: sidx
+          description: 排序字段
+          in: query
+          type: string
+        - name: order
+          description: 排序方式，如：asc、desc
+          in: query
+          type: string
+        - name: key
+          description: 参数名
+          in: query
+          type: string
+      responses:
+        '200':
+          description: 返回参数列表
+          schema:
+            $ref: '#/definitions/SysConfigEntityList'
+  /sys/config/info/{id}:
+    get:
+      tags:
+        - 参数管理
+      summary: 获取参数信息
+      produces:
+        - application/json
+      parameters:
+        - name: id
+          description: 参数ID
+          in: path
+          type: integer
+          required: true
+      responses:
+        '200':
+          description: 返回参数信息
+          schema:
+            type: object
+            properties:
+              code:
+                description: 状态码 0：成功  非0：失败
+                type: integer
+                format: int32
+              config:
+                description: 返回参数信息
+                $ref: '#/definitions/SysConfigEntity'
+  /sys/config/save:
+    post:
+      tags:
+        - 参数管理
+      summary: 添加参数
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 参数对象
+          in: body
+          type: string
+          schema:
+            $ref: '#/definitions/SysConfigEntity'
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+  /sys/config/update:
+    post:
+      tags:
+        - 参数管理
+      summary: 修改参数
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 参数对象
+          in: body
+          type: string
+          schema:
+            $ref: '#/definitions/SysConfigEntity'
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+  /sys/config/delete:
+    post:
+      tags:
+        - 参数管理
+      summary: 删除参数
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 参数ID列表
+          in: body
+          type: array
+          items:
+            type: integer
+            format: int64
+            default: 0
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+
+  /sys/oss/list:
+    get:
+      tags:
+        - 文件服务
+      summary: 文件列表
+      produces:
+        - application/json
+      parameters:
+        - name: page
+          description: 页码
+          in: query
+          type: integer
+          required: true
+        - name: limit
+          description: 每页条数
+          in: query
+          type: integer
+          required: true
+        - name: sidx
+          description: 排序字段
+          in: query
+          type: string
+        - name: order
+          description: 排序方式，如：asc、desc
+          in: query
+          type: string
+      responses:
+        '200':
+          description: 返回文件列表
+          schema:
+            $ref: '#/definitions/SysOssEntityList'
+  /sys/oss/config:
+    get:
+      tags:
+        - 文件服务
+      summary: 云存储配置信息
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: 返回云存储配置信息
+          schema:
+            type: object
+            properties:
+              code:
+                description: 状态码 0：成功  非0：失败
+                type: integer
+                format: int32
+              config:
+                description: 云存储配置信息
+                $ref: '#/definitions/SysCloudStorageEntity'
+  /sys/oss/saveConfig:
+    post:
+      tags:
+        - 文件服务
+      summary: 保存云存储配置信息
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 参数对象
+          in: body
+          type: string
+          schema:
+            $ref: '#/definitions/SysCloudStorageEntity'
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+  /sys/oss/upload:
+    post:
+      tags:
+        - 文件服务
+      summary: 上传文件
+      consumes:
+        - multipart/form-data
+      produces:
+        - application/json
+      parameters:
+        - name: file
+          description: 文件
+          in: formData
+          type: file
+          required: true
+      responses:
+        '200':
+          description: 返回文件列表
+          schema:
+            $ref: '#/definitions/FileUpload'
+  /sys/oss/delete:
+    post:
+      tags:
+        - 文件服务
+      summary: 删除文件
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 文件ID列表
+          in: body
+          type: array
+          items:
+            type: integer
+            format: int64
+            default: 0
+          required: true
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/R'
+  /biz/food/pcFoodList:
+    get:
+      tags:
+        - 菜品管理
+      summary: PC端菜品列表
+      produces:
+        - application/json
+      parameters:
+        - name: page
+          description: 页码
+          in: map
+          type: integer
+          required: true
+        - name: limit
+          description: 每页条数
+          in: map
+          type: integer
+          required: true
+        - name: name
+          description: 菜品名称查询（模糊）
+          in: map
+          type: string
+        - name: state
+          description: 菜品状态查询（0:上架 1：下架）
+          in: map
+          type: string
+      responses:
+        '200':
+          description: 返回菜品列表
+          schema:
+            $ref: '#/definitions/FoodList'
+
+  /biz/food/pcFoodDetail:
+    post:
+      tags:
+        - 菜品管理
+      summary: PC端菜品详情
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 菜品的uuid
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/AppFoodRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回菜品详情
+          schema:
+            $ref: '#/definitions/AppFoodEntity'
+
+  /biz/food/deleteFood:
+    post:
+      tags:
+        - 菜品管理
+      summary: PC端根据UUID删除菜品信息
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 菜品的uuid
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/AppFoodRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0 ）
+          schema:
+            $ref: '#/definitions/R'
+  /biz/food/saveFood:
+    post:
+      tags:
+        - 菜品管理
+      summary: PC端保存菜品
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 菜品request
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/AppFoodRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0 ）
+          schema:
+            $ref: '#/definitions/R'
+  /biz/food/updateFood:
+    post:
+      tags:
+        - 菜品管理
+      summary: PC端更改菜品
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 菜品request
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/AppFoodRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0 ）
+          schema:
+            $ref: '#/definitions/R'
+  /biz/food/updateFoodState:
+    post:
+      tags:
+        - 菜品管理
+      summary: PC端更改菜品状态
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 菜品request
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/AppFoodRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0 ）
+          schema:
+            $ref: '#/definitions/R'
+  /app/food/appFoodList:
+    post:
+      tags:
+        - 菜品管理
+      summary: app获取分类菜品and搜索菜品（V2.0）
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 菜品request
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/AppFoodRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回带分页的菜品列表
+          schema:
+            $ref: '#/definitions/AppFoodList'
+  /app/food/getIndexFoodList:
+    post:
+      tags:
+        - 菜品管理
+      summary: 获取首页推荐菜品list（V2.0）
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: 返回推荐的菜品列表
+          schema:
+            $ref: '#/definitions/getIndexFoodList'
+  /biz/area/addArea:
+    post:
+      tags:
+        - 地址管理
+      summary: PC端添加地址
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 地址请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/AddAppAreaRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0 ）
+          schema:
+            $ref: '#/definitions/R'
+  /biz/area/delArea:
+    post:
+      tags:
+        - 地址管理
+      summary: PC端删除地址
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 地址请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/DelAppAreaRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0 ）
+          schema:
+            $ref: '#/definitions/R'
+  /biz/area/findArea:
+    get:
+      tags:
+        - 地址管理
+      summary: 查找数据库中已存在的地址信息（带分页）
+      produces:
+        - application/json
+      parameters:
+        - name: page
+          description: 当前页
+          in: map
+          type: Integer
+          required: true
+        - name: limit
+          description: 每页条数
+          in: map
+          type: Integer
+          required: true
+        - name: address
+          description: 地址名称
+          in: map
+          type: String
+          required: true
+      responses:
+        '200':
+          description: 返回地址信息分页
+          schema:
+            $ref: '#/definitions/AreaPage'
+  /biz/area/updateArea:
+    post:
+      tags:
+        - 地址管理
+      summary: 根据地址信息修改&绑定地址
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 地址请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/UpdateAppAreaRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0 ）
+          schema:
+            $ref: '#/definitions/R'
+  /biz/area/findAllArea:
+    post:
+      tags:
+        - 地址管理
+      summary: app端查询全部地址信息（不带分页）
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 地址请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/FindAllAppAreaRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回地址列表
+          schema:
+            $ref: '#/definitions/AreaList'
+  /biz/area/getSysUserList:
+    post:
+      tags:
+        - 地址管理
+      summary: 获取未绑定店主信息列表
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 地址请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/GetSysUserListEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回系统用户列表
+          schema:
+            $ref: '#/definitions/SysUserEntityList'
+  /biz/order/checkByOrderNum:
+    post:
+      tags:
+        - 订单管理
+      summary: 通过订单号查找菜品数量（库存校验）
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 订单请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/OrderNumRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回菜品列表
+          schema:
+            $ref: '#/definitions/R'
+  /biz/order/generateOrder:
+    post:
+      tags:
+        - 订单管理
+      summary: 生成订单
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 生成订单请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/GenerateOrderRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0）
+          schema:
+            $ref: 'orderNum'
+  /biz/order/customerFindOrder:
+    post:
+      tags:
+        - 订单管理
+      summary: app端客户通过客户id查询自己的订单
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 订单权限请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/CustomerFindOrderRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回订单列表以及订单详情
+          schema:
+            $ref: '#/definitions/OrderDetailsResponseEntityEditList'
+  /biz/order/findOrderApp:
+    post:
+      tags:
+        - 订单管理
+      summary: app端送货员和小店主通过id查询自己的订单
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 订单权限请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/FindOrderAppRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回订单列表以及订单详情
+          schema:
+            $ref: '#/definitions/OrderDetailsResponseEntityEditList'
+  /biz/order/findPCOrder:
+    post:
+      tags:
+        - 订单管理
+      summary: PC端客户通过客户id查询订单&PC端通过订单号或者手机号检索的订单
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 订单权限请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/OrderAuthorityRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回订单列表以及订单详情
+          schema:
+            $ref: '#/definitions/OrderDetailsResponseEntityEditList'
+  /biz/order/orderDetails:
+    post:
+      tags:
+        - 订单管理
+      summary: PC端订单详情接口
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 订单详情请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/OrderDetailsRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回订单列表以及订单详情
+          schema:
+            $ref: '#/definitions/OrderDetailsResponseEntityEditList'
+  /biz/order/updateOrderState:
+    post:
+      tags:
+        - 订单管理
+      summary: 订单签收接口
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 订单详情请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/UpdateOrderRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回订单列表以及订单详情
+          schema:
+            $ref: '#/definitions/R'
+  /biz/order/getSysUser:
+    post:
+      tags:
+        - 订单管理
+      summary: 获取全部配送员信息接口
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: 返回配送员列表
+          schema:
+            $ref: '#/definitions/SysUserEntityList'
+  /biz/wxplay/prepay:
+    post:
+      tags:
+        - 微信支付
+      summary: APP支付
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: APP支付wechatRequest
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/WechatRequest'
+          required: true
+      responses:
+        '200':
+          description: 成功返回
+          schema:
+            $ref: '#/definitions/WechatRequrn'
+  /biz/coupon/saveCoupon:
+    post:
+      tags:
+        - 优惠券管理
+      summary: PC端新增优惠券信息
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 优惠券请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/BizCouponRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0）
+          schema:
+            $ref: '#/definitions/R'
+  /biz/coupon/couponBinding:
+    post:
+      tags:
+        - 优惠券管理
+      summary: PC端绑定优惠券信息
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 优惠券列表请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/CouponListRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0）
+          schema:
+            $ref: '#/definitions/R'
+  /biz/couponType/couponList:
+    post:
+      tags:
+        - 优惠券管理
+      summary: PC获取优惠券列表信息
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 优惠券列表请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/CouponListRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0）
+          schema:
+            $ref: '#/definitions/CouponPage'
+  /biz/couponType/couponDetail:
+    post:
+      tags:
+        - 优惠券管理
+      summary: PC惠券详情信息
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 优惠券列表请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/CouponDetailRequestEntityEdit'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0）
+          schema:
+            $ref: '#/definitions/BizCouponEntity'
+  /biz/couponType/getAvailableCoupon:
+    post:
+      tags:
+        - 优惠券管理
+      summary: 获取可使用的优惠券
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 获取优惠券请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/GetCouponRequest'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0）
+          schema:
+            $ref: '#/definitions/BizCouponEntity'
+  /app/Version/getVersion:
+    post:
+      tags:
+        - 获取APP版本号
+      summary: APP版本号（Android和IOS）
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 版本更新请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/checkAppVersionRequest'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0）
+          schema:
+            $ref: '#/definitions/checkAppVersionEntity'
+  /biz/aliPay/orderPay:
+    post:
+      tags:
+        - 支付宝（app支付）
+      summary: 支付宝（app支付）
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 支付宝下单请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/aliPayRequest'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0）
+          schema:
+            $ref: '#/definitions/aliPayResponse'
+  /biz/foodCart/updateFoodCart:
+    post:
+      tags:
+        - 购物车模块
+      summary: pc端修改购物车菜品列表
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 修改购物车请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/UpdateFoodCartRequest'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0）
+          schema:
+            $ref: '#/definitions/R'
+  /biz/foodCart/foodCart:
+    post:
+      tags:
+        - 购物车模块
+      summary: APP端获取购物车菜品列表
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 查看购物车请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/FoodCartRequest'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0）
+          schema:
+            $ref: '#/definitions/FoodCartResponse'
+  /biz/foodCart/deleteCart:
+    post:
+      tags:
+        - 购物车模块
+      summary: 删除购物车菜品列表
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 删除购物车请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/DeleteFoodCartRequest'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0）
+          schema:
+            $ref: '#/definitions/R'
+  /biz/foodType/addFoodType:
+    post:
+      tags:
+        - 菜品种类
+      summary: PC端新增菜品种类
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 菜品新增请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/AddFoodTypeRequest'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0）
+          schema:
+            $ref: '#/definitions/R'
+  /biz/foodType/findPCFoodType:
+    post:
+      tags:
+        - 菜品种类
+      summary: PC端查询菜品种类
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 查询菜品种类请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/FindFoodTypeRequest'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0）
+          schema:
+            $ref: '#/definitions/FindFoodTypeResponse'
+  /biz/foodType/findAppFoodType:
+    post:
+      tags:
+        - 菜品种类
+      summary: app端获取菜品种类
+      produces:
+        - application/json
+      parameters:
+#        - name: body
+#          description: 查询菜品种类请求
+#          in: body
+#          type: String
+#          schema:
+#            $ref: '#/definitions/FindFoodTypeRequest'
+#          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0）
+          schema:
+            $ref: '#/definitions/FindFoodTypeResponse'
+  /biz/h5/findPage:
+    post:
+      tags:
+        - 服务器H5页面
+      summary: 获取服务器H5页面
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          description: 获取服务器H5页面请求
+          in: body
+          type: String
+          schema:
+            $ref: '#/definitions/FindPageRequest'
+          required: true
+      responses:
+        '200':
+          description: 返回success（code = 0）
+          schema:
+            $ref: '#/definitions/R'
+
+
+#定义数据模型
+definitions:
+  R:
+      type: object
+      properties:
+        code:
+          description: 状态码 0：成功  非0：失败
+          type: integer
+          format: int32
+        msg:
+          description: 失败原因
+          type: string
+  Login:
+      type: object
+      properties:
+        code:
+          description: 状态码 0：成功  非0：失败
+          type: integer
+          format: int32
+        token:
+          description: token
+          type: string
+        expire:
+          description: 过期时长
+          type: integer
+          format: int32
+        msg:
+          description: 失败原因
+          type: string
+  AppLogin:
+    type: object
+    properties:
+      token:
+        description: token
+        type: string
+      expire:
+        description: 过期时长
+        type: integer
+        format: int32
+      uuid:
+        description: 登录用户ID
+        type: string
+  LoginForm:
+    type: object
+    properties:
+      username:
+        description: 用户名
+        type: string
+      password:
+        description: 密码
+        type: string
+      captcha:
+        description: 验证码
+        type: string
+      uuid:
+        description: UUID
+        type: string
+  AppLoginForm:
+    type: object
+    properties:
+      tel:
+        description: 手机号
+        type: string
+      telNum:
+        description: 验证码
+        type: string
+  AppSendMsg:
+    type: object
+    properties:
+      tel:
+        description: 手机号
+        type: string
+  PasswordForm:
+    type: object
+    properties:
+      password:
+        description: 原密码
+        type: string
+      newPassword:
+        description: 新密码
+        type: string
+  SysUserEntity:
+    type: object
+    properties:
+      userId:
+        description: 用户ID
+        type: integer
+        format: int64
+      username:
+        description: 用户名
+        type: string
+      password:
+        description: 密码
+        type: string
+      email:
+        description: 邮箱
+        type: string
+      mobile:
+        description: 手机号
+        type: string
+      status:
+        description: 状态  0：禁用   1：正常
+        type: integer
+        format: int32
+      roleIdList:
+        description: 角色ID列表
+        type: array
+        items:
+          type: integer
+          format: int64
+      createUserId:
+        description: 创建者ID
+        type: integer
+        format: int64
+      createTime:
+        description: 创建时间
+        type: string
+        format: date-time
+  SysUserEntityList:
+    type: object
+    properties:
+      code:
+        description: 状态码 0：成功  非0：失败
+        type: integer
+        format: int32
+      page:
+        type: object
+        properties:
+          totalCount:
+            description: 总记录数
+            type: integer
+            format: int32
+          pageSize:
+            description: 每页记录数
+            type: integer
+            format: int32
+          totalPage:
+            description: 总页数
+            type: integer
+            format: int32
+          currPage:
+            description: 当前页数
+            type: integer
+            format: int32
+          list:
+            type: array
+            items:
+              $ref: '#/definitions/SysUserEntity'
+  SysUserEntityEdit:
+      type: object
+      properties:
+        userId:
+          description: 用户ID
+          type: integer
+          format: int64
+        username:
+          description: 用户名
+          type: string
+        password:
+          description: 密码
+          type: string
+        email:
+          description: 邮箱
+          type: string
+        mobile:
+          description: 手机号
+          type: string
+        status:
+          description: 状态  0：禁用   1：正常
+          type: integer
+          format: int32
+        roleIdList:
+          description: 角色ID列表
+          type: array
+          items:
+            type: integer
+            format: int32
+
+  SysRoleEntity:
+    type: object
+    properties:
+      roleId:
+        description: 角色ID
+        type: integer
+        format: int64
+      roleName:
+        description: 角色名称
+        type: string
+      remark:
+        description: 备注
+        type: string
+      menuIdList:
+        description: 菜单ID列表
+        type: array
+        items:
+          type: integer
+          format: int64
+      createUserId:
+        description: 创建者ID
+        type: integer
+        format: int64
+      createTime:
+        description: 创建时间
+        type: string
+        format: date-time
+  SysRoleEntityList:
+    type: object
+    properties:
+      code:
+        description: 状态码 0：成功  非0：失败
+        type: integer
+        format: int32
+      page:
+        type: object
+        properties:
+          totalCount:
+            description: 总记录数
+            type: integer
+            format: int32
+          pageSize:
+            description: 每页记录数
+            type: integer
+            format: int32
+          totalPage:
+            description: 总页数
+            type: integer
+            format: int32
+          currPage:
+            description: 当前页数
+            type: integer
+            format: int32
+          list:
+            type: array
+            items:
+              $ref: '#/definitions/SysRoleEntity'
+  SysRoleEntityEdit:
+    type: object
+    properties:
+      roleId:
+        description: 角色ID
+        type: integer
+        format: int64
+      roleName:
+        description: 角色名称
+        type: string
+      remark:
+        description: 备注
+        type: string
+      menuIdList:
+        description: 菜单ID列表
+        type: array
+        items:
+          type: integer
+          format: int64
+
+  SysMenuEntity:
+    type: object
+    properties:
+      menuId:
+        description: 菜单ID
+        type: integer
+        format: int64
+      name:
+        description: 菜单名称
+        type: string
+      parentId:
+        description: 父菜单ID，一级菜单为0
+        type: integer
+        format: int64
+      parentName:
+        description: 父菜单名称
+        type: string
+      url:
+        description: 菜单URL
+        type: string
+      perms:
+        description: 授权标识
+        type: string
+      type:
+        description: 类型     0：目录   1：菜单   2：按钮
+        type: integer
+        format: int32
+      icon:
+        description: 菜单图标
+        type: string
+      orderNum:
+        description: 排序
+        type: integer
+        format: int32
+      open:
+        description: 是否展开   true：展开   false：不展开
+        type: boolean
+        format: int32
+  SysMenuEntityEdit:
+    type: object
+    properties:
+      menuId:
+        description: 菜单ID
+        type: integer
+        format: int64
+      name:
+        description: 菜单名称
+        type: string
+      parentId:
+        description: 父菜单ID，一级菜单为0
+        type: integer
+        format: int64
+      url:
+        description: 菜单URL
+        type: string
+      perms:
+        description: 授权标识
+        type: string
+      type:
+        description: 类型     0：目录   1：菜单   2：按钮
+        type: integer
+        format: int32
+      icon:
+        description: 菜单图标
+        type: string
+      orderNum:
+        description: 排序
+        type: integer
+        format: int32
+
+  SysLogEntity:
+    type: object
+    properties:
+      id:
+        description: 日志ID
+        type: integer
+        format: int64
+      username:
+        description: 用户名
+        type: string
+      operation:
+        description: 用户操作
+        type: string
+      method:
+        description: 请求方法
+        type: string
+      params:
+        description: 请求参数
+        type: string
+      time:
+        description: 执行时长(毫秒)
+        type: integer
+        format: int64
+      ip:
+        description: IP地址
+        type: string
+      createTime:
+        description: 创建时间
+        type: string
+        format: date-time
+  SysLogEntityList:
+    type: object
+    properties:
+      code:
+        description: 状态码 0：成功  非0：失败
+        type: integer
+        format: int32
+      page:
+        type: object
+        properties:
+          totalCount:
+            description: 总记录数
+            type: integer
+            format: int32
+          pageSize:
+            description: 每页记录数
+            type: integer
+            format: int32
+          totalPage:
+            description: 总页数
+            type: integer
+            format: int32
+          currPage:
+            description: 当前页数
+            type: integer
+            format: int32
+          list:
+            type: array
+            items:
+              $ref: '#/definitions/SysLogEntity'
+
+  SysConfigEntity:
+    type: object
+    properties:
+      id:
+        description: 参数ID
+        type: integer
+        format: int64
+      key:
+        description: 参数名
+        type: string
+      value:
+        description: 参数值
+        type: string
+      remark:
+        description: 备注
+        type: string
+  SysConfigEntityList:
+    type: object
+    properties:
+      code:
+        description: 状态码 0：成功  非0：失败
+        type: integer
+        format: int32
+      page:
+        type: object
+        properties:
+          totalCount:
+            description: 总记录数
+            type: integer
+            format: int32
+          pageSize:
+            description: 每页记录数
+            type: integer
+            format: int32
+          totalPage:
+            description: 总页数
+            type: integer
+            format: int32
+          currPage:
+            description: 当前页数
+            type: integer
+            format: int32
+          list:
+            type: array
+            items:
+              $ref: '#/definitions/SysConfigEntity'
+
+  SysOssEntity:
+    type: object
+    properties:
+      id:
+        description: ID
+        type: integer
+        format: int64
+      url:
+        description: URL地址
+        type: string
+      createTime:
+        description: 创建时间
+        type: string
+        format: date-time
+  SysOssEntityList:
+    type: object
+    properties:
+      code:
+        description: 状态码 0：成功  非0：失败
+        type: integer
+        format: int32
+      page:
+        type: object
+        properties:
+          totalCount:
+            description: 总记录数
+            type: integer
+            format: int32
+          pageSize:
+            description: 每页记录数
+            type: integer
+            format: int32
+          totalPage:
+            description: 总页数
+            type: integer
+            format: int32
+          currPage:
+            description: 当前页数
+            type: integer
+            format: int32
+          list:
+            type: array
+            items:
+              $ref: '#/definitions/SysOssEntity'
+  SysCloudStorageEntity:
+    type: object
+    properties:
+      type:
+        description: 类型 1：七牛  2：阿里云  3：腾讯云
+        type: integer
+        format: int32
+      qiniuDomain:
+        description: 七牛绑定的域名
+        type: string
+      qiniuPrefix:
+        description: 七牛路径前缀
+        type: string
+      qiniuAccessKey:
+        description: 七牛ACCESS_KEY
+        type: string
+      qiniuSecretKey:
+        description: 七牛SECRET_KEY
+        type: string
+      qiniuBucketName:
+        description: 七牛存储空间名
+        type: string
+      aliyunDomain:
+        description: 阿里云绑定的域名
+        type: string
+      aliyunPrefix:
+        description: 阿里云路径前缀
+        type: string
+      aliyunEndPoint:
+        description: 阿里云EndPoint
+        type: string
+      aliyunAccessKeyId:
+        description: 阿里云AccessKeyId
+        type: string
+      aliyunAccessKeySecret:
+        description: 阿里云AccessKeySecret
+        type: string
+      aliyunBucketName:
+        description: 阿里云BucketName
+        type: string
+      qcloudDomain:
+        description: 腾讯云绑定的域名
+        type: string
+      qcloudPrefix:
+        description: 腾讯云路径前缀
+        type: string
+      qcloudAppId:
+        description: 腾讯云AppId
+        type: string
+      qcloudSecretId:
+        description: 腾讯云SecretId
+        type: string
+      qcloudSecretKey:
+        description: 腾讯云SecretKey
+        type: string
+      qcloudBucketName:
+        description: 腾讯云BucketName
+        type: string
+      qcloudRegion:
+        description: 腾讯云COS所属地区
+        type: string
+  FileUpload:
+      type: object
+      properties:
+        code:
+          description: 状态码 0：成功  非0：失败
+          type: integer
+          format: int32
+        url:
+          description: 文件URL地址
+          type: string
+        msg:
+          description: 失败原因
+          type: string
+
+  ScheduleJobEntity:
+    type: object
+    properties:
+      jobId:
+        description: 任务ID
+        type: integer
+        format: int64
+      beanName:
+        description: spring bean名称
+        type: string
+      methodName:
+        description: 方法名
+        type: string
+      params:
+        description: 参数
+        type: string
+      cronExpression:
+        description: cron表达式
+        type: string
+      status:
+        description: 任务状态  0：正常  1：暂停
+        type: integer
+        format: int32
+      remark:
+        description: 备注
+        type: string
+      createTime:
+        description: 创建时间
+        type: string
+        format: date-time
+  ScheduleJobEntityList:
+    type: object
+    properties:
+      code:
+        description: 状态码 0：成功  非0：失败
+        type: integer
+        format: int32
+      page:
+        type: object
+        properties:
+          totalCount:
+            description: 总记录数
+            type: integer
+            format: int32
+          pageSize:
+            description: 每页记录数
+            type: integer
+            format: int32
+          totalPage:
+            description: 总页数
+            type: integer
+            format: int32
+          currPage:
+            description: 当前页数
+            type: integer
+            format: int32
+          list:
+            type: array
+            items:
+              $ref: '#/definitions/ScheduleJobEntity'
+
+  ScheduleJobLogEntity:
+    type: object
+    properties:
+      logId:
+        description: 日志id
+        type: integer
+        format: int64
+      jobId:
+        description: 任务id
+        type: integer
+        format: int64
+      beanName:
+        description: spring bean名称
+        type: string
+      methodName:
+        description: 方法名
+        type: string
+      params:
+        description: 参数
+        type: string
+      status:
+        description: 任务状态    0：成功    1：失败
+        type: integer
+        format: int32
+      error:
+        description: 失败信息
+        type: string
+      times:
+        description: 耗时(单位：毫秒)
+        type: integer
+        format: int32
+      createTime:
+        description: 创建时间
+        type: string
+        format: date-time
+  ScheduleJobLogEntityList:
+    type: object
+    properties:
+      code:
+        description: 状态码 0：成功  非0：失败
+        type: integer
+        format: int32
+      page:
+        type: object
+        properties:
+          totalCount:
+            description: 总记录数
+            type: integer
+            format: int32
+          pageSize:
+            description: 每页记录数
+            type: integer
+            format: int32
+          totalPage:
+            description: 总页数
+            type: integer
+            format: int32
+          currPage:
+            description: 当前页数
+            type: integer
+            format: int32
+          list:
+            type: array
+            items:
+              $ref: '#/definitions/ScheduleJobLogEntity'
+  AppFoodEntity:
+    type: object
+    properties:
+      id:
+        description: 自增长
+        type: integer
+        format: int64
+      uuid:
+        description: 唯一主键
+        type: string
+      name:
+        description: 菜品名称
+        type: string
+      imgUrl:
+        description: 菜品url
+        type: string
+      imgDetailUrl:
+        description: 菜品详情图片url
+        type: string
+      videoUrl:
+        description: 视频url
+        type: string
+      imgIndexUrl:
+        description: 视频封面照片url
+        type: string
+      price:
+        description: 菜品价格
+        type: string
+      characteristic:
+        description: 菜品特色
+        type: string
+      state:
+        description: 菜品状态（0已上架 1已下架）
+        type: string
+      qty:
+        description: 菜品数量
+        type: string
+  FoodEntity:
+    type: object
+    properties:
+      uuid:
+        description: 唯一主键
+        type: string
+      qty:
+        description: 菜品数量
+        type: string
+  FoodList:
+      type: object
+      properties:
+        code:
+          description: 状态码 0：成功  非0：失败
+          type: integer
+          format: int32
+        page:
+          type: object
+          properties:
+            totalCount:
+              description: 总记录数
+              type: integer
+              format: int32
+            pageSize:
+              description: 每页记录数
+              type: integer
+              format: int32
+            totalPage:
+              description: 总页数
+              type: integer
+              format: int32
+            currPage:
+              description: 当前页数
+              type: integer
+              format: int32
+            list:
+              type: array
+              items:
+                $ref: '#/definitions/AppFoodEntity'
+  AppFoodList:
+    type: object
+    properties:
+      code:
+        description: 状态码 0：成功  非0：失败
+        type: integer
+        format: int32
+      appFoodList:
+        type: array
+        items:
+          $ref: '#/definitions/AppFoodEntity'
+  AppAreaEntity:
+    type: object
+    properties:
+      id:
+        description: 自增长
+        type: integer
+        format: int64
+      uuid:
+        description: 唯一主键
+        type: string
+      address:
+        description: 地址名称
+        type: string
+      createTime:
+        description: 创建时间
+        type: string
+        format: date-time
+      updateTime:
+        description: 修改时间
+        type: string
+        format: date-time
+      userId:
+        description: 商检id
+        type: string
+  getIndexFoodList:
+    type: object
+    properties:
+      code:
+        description: 状态码 0：成功  非0：失败
+        type: integer
+        format: int32
+      appFoodList:
+        type: array
+        items:
+          $ref: '#/definitions/getIndexFoodEntity'
+  getIndexFoodEntity:
+    type: object
+    properties:
+      uuid:
+        description: 菜品uuid
+        type: integer
+        format: int64
+      name:
+        description: 菜品名称
+        type: string
+      characteristic:
+        description: 菜品介绍
+        type: string
+      videoUrl:
+        description: 视频播放地址
+        type: string
+      imgIndexUrl:
+        description: 视频封面照片url
+        type: string
+      imgDetailUrl:
+        description: 菜品详情照片url
+        type: string
+      qty:
+        description: 数量
+        type: string
+      price:
+        description: 菜品原价
+        type: string
+      discountPrice:
+        description: 菜品折扣价
+        type: string
+  AreaPage:
+    type: object
+    properties:
+      code:
+        description: 状态码 0：成功  非0：失败
+        type: integer
+        format: int32
+      page:
+        type: object
+        properties:
+          totalCount:
+            description: 总记录数
+            type: integer
+            format: int32
+          pageSize:
+            description: 每页记录数
+            type: integer
+            format: int32
+          totalPage:
+            description: 总页数
+            type: integer
+            format: int32
+          currPage:
+            description: 当前页数
+            type: integer
+            format: int32
+          list:
+            type: array
+            items:
+              $ref: '#/definitions/AppAreaEntity'
+  CouponPage:
+    type: object
+    properties:
+      code:
+        description: 状态码 0：成功  非0：失败
+        type: integer
+        format: int32
+      totalCount:
+        description: 总记录数
+        type: integer
+        format: int32
+      pageSize:
+        description: 每页记录数
+        type: integer
+        format: int32
+      totalPage:
+        description: 总页数
+        type: integer
+        format: int32
+      currPage:
+        description: 当前页数
+        type: integer
+        format: int32
+      list:
+        type: array
+        items:
+          $ref: '#/definitions/BizCouponEntity'
+  BizCouponEntity:
+    type: object
+    properties:
+      uuid:
+        description: 唯一主键
+        type: string
+      couponTypeUuid:
+        description: 优惠券种类id
+        type: string
+      couponName:
+        description: 优惠券名称
+        type: string
+      price:
+        description: 优惠券金额
+        type: string
+      couponType:
+        description: 优惠券种类 0折扣 1现金
+        type: string
+      preferentialStart:
+        description: 优惠券起始
+        type: integer
+      preferentialEnd:
+        description: 优惠券截止
+        type: integer
+      qty:
+        description: 数量
+        type: integer
+      isLimit:
+        description: 是否限量
+        type: string
+      discounted:
+        description: 折扣
+        type: string
+      state:
+        description: 是否使用（0： 未使用 1：已使用）
+        type: string
+      appUserId:
+        description: APP用户ID
+        type: string
+      expireTime:
+        description: 到期时间
+        type: string
+        format: date-time
+      orderNum:
+        description: 订单号
+        type: string
+      deleteFlag:
+        description: 是否删除（0 ：已删除 1：未删除）
+        type: string
+      isState:
+        description: 是否禁用
+        type: string
+      createTime:
+        description: 生成时间
+        type: string
+        format: date-time
+
+
+  AreaList:
+    type: object
+    properties:
+      code:
+        description: 状态码 0：成功  非0：失败
+        type: integer
+        format: int32
+      list:
+        type: array
+        items:
+          $ref: '#/definitions/AppAreaEntity'
+  AppFoodRequestEntityEdit:
+    type: object
+    properties:
+      page:
+        description: 当前页数
+        type: integer
+      limit:
+        description: 每页条数
+        type: integer
+      foodType:
+        description: 菜品类型（根据业务需要传该参数）
+        type: string
+      isReferral:
+        description: 首页推荐菜品（0：推荐 1：不推荐）根据业务需要传该参数
+        type: integer
+      foodKeyword:
+        description: 菜品搜索关键词（根据业务需要传该参数）
+        type: string
+  AddAppAreaRequestEntityEdit:
+    type: object
+    properties:
+      address:
+        description: 地址名称
+        type: string
+
+  DelAppAreaRequestEntityEdit:
+    type: object
+    properties:
+      uuid:
+        description: 地址uuid
+        type: string
+  UpdateAppAreaRequestEntityEdit:
+    type: object
+    properties:
+      uuid:
+        description: 地址uuid
+        type: string
+      address:
+        description: 地址名称
+        type: string
+      userId:
+        description: 小店主id
+        type: string
+  FindAllAppAreaRequestEntityEdit:
+    type: object
+    properties:
+      address:
+        description: 地址名称
+        type: string
+  GetSysUserListEntityEdit:
+    type: object
+    properties:
+      page:
+        description: 页数
+        type: integer
+      limit:
+        description: 当前页
+        type: integer
+      mobile:
+        description: 手机号
+        type: string
+      userName:
+        description: 用户名
+        type: string
+  AppAreaRequestEntityEdit:
+    type: object
+    properties:
+        uuid:
+          description: 地址uuid
+          type: string
+        address:
+          description: 地址名称
+          type: string
+        createTime:
+          description: 创建时间
+          type: string
+          format: date-time
+        updateTime:
+          description: 修改时间
+          type: string
+          format: date-time
+        userId:
+          description: 小店主id
+          type: string
+  OrderNumRequestEntityEdit:
+    type: object
+    properties:
+      orderNum:
+        description: 订单号
+        type: string
+  GenerateOrderRequestEntityEdit:
+    type: object
+    properties:
+      orderUuid:
+        description: 订单uuid
+        type: string
+      orderNum:
+        description: 订单号
+        type: string
+      customerId:
+        description: 客户id
+        type: string
+      sysUserId:
+        description: 配送员id
+        type: string
+      tel:
+        description: 电话号码
+        type: string
+      prOrderTime:
+        description: 下单时间
+        type: string
+      address:
+        description: 送货地址
+        type: string
+      remark:
+        description: 备注
+        type: string
+      foodList:
+        description: 菜品列表
+        type: string
+        schema:
+          $ref: '#/definitions/AppFoodList'
+      userId:
+        description: 店主id
+        type: string
+      price:
+        description: 价格
+        type: string
+  CustomerFindOrderRequestEntityEdit:
+    type: object
+    properties:
+      appUserId:
+        description: App端用户uuid
+        type: string
+      orderState:
+        description: 订单状态
+        type: string
+      page:
+        description: 当前页
+        type: integer
+      limit:
+        description: 每页条数
+        type: integer
+
+  FindOrderAppRequestEntityEdit:
+    type: object
+    properties:
+      currUserId:
+        description: PC端当前用户ID
+        type: string
+      orderState:
+        description: 订单状态
+        type: string
+      sysUserId:
+        description: 配送员id
+        type: string
+  OrderAuthorityRequestEntityEdit:
+    type: object
+    properties:
+      currUserId:
+        description: PC端当前用户ID
+        type: string
+      page:
+        description: 页数
+        type: integer
+      limit:
+        description: 每页默认条数
+        type: integer
+      orderNum:
+        description: 订单号
+        type: string
+      orderState:
+        description: 订单状态
+        type: string
+      sysUserId:
+        description: 配送员id
+        type: string
+  OrderDetailsResponseEntityEdit:
+    type: object
+    properties:
+      uuid:
+        description: 订单uuid
+        type: string
+      orderNum:
+        description: 订单号
+        type: string
+      preOrderTime:
+        description: 下单时间
+        type: string
+      orderState:
+        description: 订单状态
+        type: string
+      servedOrderTime:
+        description: 送达时间
+        type: string
+      pickTime:
+        description: 取货时间
+        type: string
+      address:
+        description: 收货地址
+        type: string
+      sysUser:
+        description: 配送员姓名
+        type: string
+      tel:
+        description: 联系电话
+        type: string
+      totalAmount:
+        description: 订单总金额
+        type: string
+      userName:
+        description: 用户名
+        type: string
+      remark:
+        description: 备注
+        type: string
+      roleId:
+        description: 权限id
+        type: string
+      paymentMethod:
+        description: 支付方式
+        type: string
+      areaCode:
+        description: 地址码
+        type: integer
+      foodList:
+        description: 菜品列表
+        type: string
+        schema:
+          $ref: '#/definitions/AppFoodList'
+      sysUserNameList:
+        description: 送货员列表
+        type: string
+        schema:
+          $ref: '#/definitions/SysUserList'
+  SysUserList:
+    type: object
+    properties:
+      code:
+        description: 状态码 0：成功  非0：失败
+        type: integer
+        format: int32
+      list:
+        type: array
+        items:
+          $ref: '#/definitions/SysUserEntity'
+  OrderDetailsResponseEntityEditList:
+    type: object
+    properties:
+      code:
+        description: 状态码 0：成功  非0：失败
+        type: integer
+        format: int32
+      list:
+        type: array
+        items:
+          $ref: '#/definitions/OrderDetailsResponseEntityEdit'
+  OrderDetailsRequestEntityEdit:
+    type: object
+    properties:
+      uuid:
+        description: 订单的uuid
+        type: string
+  UpdateOrderRequestEntityEdit:
+    type: object
+    properties:
+      uuid:
+        description: 订单的uuid
+        type: string
+      orderState:
+        description: 订单状态
+        type: string
+      roleId:
+        description: 用户权限id
+        type: integer
+      sysUserId:
+        description: 配送员id
+        type: string
+      sysRoleUserId:
+        description: 配送员权限id
+        type: string
+  WechatRequest:
+    type: object
+    properties:
+      totalFee:
+        totalFee: 付款金额
+        type: string
+      orderNum:
+        description: 订单号
+        type: string
+      tel:
+        description: 付款手机号
+        type: string
+      couponUuid:
+        description: 优惠券ID（如果没使用优惠券传'1'，使用传优惠券id）
+        type: string
+  WechatRequrn:
+    type: object
+    properties:
+      package:
+        description:  扩展字段
+        type: string
+      appid:
+        description:  应用ID
+        type: string
+      sign:
+        description:  签名
+        type: string
+      prepayid:
+        description:  预支付交易会话ID
+        type: string
+      timestamp:
+        description:  时间戳
+        type: string
+      noncestr:
+        description:  随机字符串
+        type: string
+      partnerid:
+        description:  商户号
+        type: string
+      info:
+        description: 请求状态(成功:success 失败:code:500)
+        type: string
+  AfterPaymentRequestEntityEdit:
+    type: object
+    properties:
+      uuid:
+        description: 订单的uuid
+        type: string
+      orderNum:
+        description: 订单号
+        type: string
+      paymentMethod:
+        description: 支付方式
+        type: string
+      foodList:
+        description: 菜品uuid与数量
+        type: string
+        schema:
+          $ref: '#/definitions/AppFoodList'
+  BizCouponRequestEntityEdit:
+    type: object
+    properties:
+      couponName:
+        description: 优惠券名称
+        type: string
+      couponType:
+        description: 优惠券类型
+        type: string
+      price:
+        description: 优惠金额
+        type: string
+      preferentialStart:
+        description: 优惠券范围起始
+        type: integer
+      preferentialEnd:
+        description: 优惠券范围终止
+        type: integer
+      qty:
+        description: 优惠券总量
+        type: integer
+      isLimit:
+        description: 是否限量
+        type: string
+      discounted:
+        description: 折扣
+        type: string
+      state:
+        description: 是否使用
+        type: string
+      appUserId:
+        description: app用户id
+        type: string
+      expireTime:
+        description: 到期时间
+        type: string
+        format: date-time
+      orderNum:
+        description: 订单号
+        type: string
+  CouponListRequestEntityEdit:
+    type: object
+    properties:
+      uuid:
+        description: 优惠券uuid
+        type: string
+      used:
+        description: 已经使用
+        type: string
+      binding:
+        description: 已绑定
+        type: string
+      couponType:
+        description: 优惠券类型
+        type: string
+      appUserId:
+        description: 要绑定的用户id
+        type: string
+      page:
+        description: 当前页
+        type: integer
+      limit:
+        description: 每页条数
+        type: integer
+      state:
+        description: 禁用状态 0：启用  1：禁用
+        type: string
+      tel:
+        description: 要绑定用户的手机号
+        type: string
+  ReferrerCouponRequestEntityEditL:
+    type: object
+    properties:
+      isNew:
+        description: 是否为新用户 0 不是新用户 1 是新用户
+        type: integer
+      customerId:
+        description: 客户id
+        type: string
+      couponName:
+        description: 优惠券名称
+        type: string
+  message:
+    type: object
+    properties:
+      message:
+        description: 信息
+        type: string
+  orderNum:
+    type: object
+    properties:
+      message:
+        description: 订单号
+        type: string
+  CouponDetailRequestEntityEdit:
+    type: object
+    properties:
+      uuid:
+        description: 优惠券uuid
+        type: string
+  checkAppVersionRequest:
+    type: object
+    properties:
+      type:
+        description: 应用类型 0 ios小店主 1 ios用户端 2 安卓小店主 3 安卓客户端
+        type: integer
+  checkAppVersionEntity:
+    type: object
+    properties:
+      id:
+        description: 主键ID
+        type: string
+      downloadPath:
+        description: 下载地址
+        type: string
+      uuid:
+        description: uuid
+        type: string
+      version:
+        description: 版本号
+        type: string
+      type:
+        description: 应用类型 0 ios小店主 1 ios用户端 2 安卓小店主 3 安卓客户端
+        type: string
+  aliPayRequest:
+    type: object
+    properties:
+      totalFee:
+        description: 支付金额（单位/元）
+        type: string
+      orderNum:
+        description: 订单号
+        type: string
+      couponUuid:
+        description: 优惠券ID（如果使用优惠券传优惠券id  没有使用优惠券传'1'）
+        type: string
+  aliPayResponse:
+    type: object
+    properties:
+      SUCCESS:
+        description: 返回结果
+        type: boolean
+      flag:
+        description: 唤起支付宝sdk
+        type: string
+  UpdateFoodCartRequest:
+    type: object
+    properties:
+      customerId:
+        description: app用户uuid
+        type: string
+      foodId:
+        description: 菜品uuid
+        type: string
+      type:
+        description: 1 加 2 减
+        type: integer
+  FoodCartRequest:
+    type: object
+    properties:
+      customerId:
+        description: app用户uuid
+        type: string
+  FoodCartResponse:
+    type: object
+    properties:
+      code:
+        description: 状态码 0：成功  非0：失败
+        type: integer
+        format: int32
+      list:
+        type: array
+        items:
+          $ref: '#/definitions/FoodCartDetail'
+  FoodCartDetail:
+    type: object
+    properties:
+      id:
+        description: id
+        type: integer
+      keyword:
+        description: 关键字
+        type: string
+      foodCartUuid:
+        description: 购物车主表id
+        type: string
+      AppFoodEntity:
+        description: 菜品
+        items:
+          $ref: '#/definitions/AppFoodEntity'
+      qty:
+        description: 数量
+        type: integer
+      isPay:
+        description: 是否支付 0未支付 1已经支付
+        type: integer
+  DeleteFoodCartRequest:
+    type: object
+    properties:
+      uuidList:
+        description: 要删除菜品的uuid集合
+        type: array
+        items:
+          $ref: '#/definitions/String'
+  GetCouponRequest:
+    type: object
+    properties:
+      uuid:
+        description: 用户uuid
+        type: string
+      foodList:
+        description: 菜品uuid与数量
+        type: string
+        schema:
+          $ref: '#/definitions/AppFoodList'
+  AddFoodTypeRequest:
+    type: object
+    properties:
+      name:
+        description: 菜品名称
+        type: string
+  FindFoodTypeRequest:
+    type: object
+    properties:
+      name:
+        description: 菜品名称
+        type: string
+      page:
+        description: 当前页
+        type: integer
+      limit:
+        description: 每页条数
+        type: integer
+  FindFoodTypeResponse:
+    type: object
+    properties:
+      list:
+        description: 菜品种类
+        type: array
+        items:
+          $ref: '#/definitions/AppFoodType'
+  AppFoodType:
+    type: object
+    properties:
+      id:
+        description: id
+        type: integer
+      uuid:
+        description: uuid
+        type: string
+      name:
+        description: 种类名字
+        type: string
+      createTime:
+        description: 创建时间
+        type: string
+        format: date-time
+      updateTime:
+        description: 修改时间
+        type: string
+        format: date-time
+      flag:
+        description: 删除标志
+        type: integer
+  FindPageRequest:
+    type: object
+    properties:
+      type:
+        description: 1 用户协议 2 详情页
+        type: integer
+      uuid:
+        description: 菜品uuid
+        type: string
+
+
+
+
+
+
+
+
+
+
+

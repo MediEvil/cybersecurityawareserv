@@ -1,0 +1,1195 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.linkelee.biz.mapper.cvasbackstage.GjxwMapper">
+    <!--查询探针编号-->
+    <select id="getProbe" resultType="com.linkelee.api.response.cvas.ProbeResponse">
+        select * from probe
+    </select>
+    <!--查询威胁-->
+    <select id="getThreatListprobe" resultType="com.linkelee.api.response.cvas.GetServerMapAllResponse">
+        SELECT
+        CONCAT(src_country,src_region,src_city) src_position,
+        CONCAT(dst_country,dst_region,dst_city) dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_latitude,
+        src_longitude,
+        "threat" type,
+        device_id,
+        max(sniff_time) sniff_time
+        FROM
+        (
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_dnsinfo UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_ftpinfo UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_httpinfo UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_icmpinfo UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_smtpinfo UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_dnsinfonot
+        ) a
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null ">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_position,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+    </select>
+    <!--查询ftp攻击-->
+    <select id="getFtpListprobe" resultType="com.linkelee.api.response.cvas.GetServerMapAllResponse">
+        SELECT
+        CONCAT(IFNULL( src_country, "中国"),src_region,src_city) src_position,
+        CONCAT(IFNULL( dst_country, "中国"),IFNULL( dst_region, "辽宁" ),IFNULL( dst_city, "大连")) dst_position,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        src_latitude,
+        src_longitude,
+        "ftp" type,
+        device_id,
+        max(sniff_time) sniff_time
+        FROM
+        app01_ftpinfo
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null ">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_position,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+    </select>
+    <!--查询http攻击-->
+    <select id="getHttpListprobe" resultType="com.linkelee.api.response.cvas.GetServerMapAllResponse">
+        SELECT
+        CONCAT(IFNULL( src_country, "中国"),src_region,src_city) src_position,
+        CONCAT(IFNULL( dst_country, "中国"),IFNULL( dst_region, "辽宁" ),IFNULL( dst_city, "大连")) dst_position,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        src_latitude,
+        src_longitude,
+        "http" type,
+        device_id,
+        max(sniff_time) sniff_time
+        FROM
+        app01_httpinfo
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null ">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_position,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+    </select>
+    <!--查询dns攻击-->
+    <select id="getDnsListprobe" resultType="com.linkelee.api.response.cvas.GetServerMapAllResponse">
+        SELECT
+        CONCAT(src_country,src_region,src_city) src_position,
+        CONCAT(dst_country,dst_region,dst_city) dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_latitude,
+        src_longitude,
+        device_id,
+        "dns" type,
+        max(sniff_time) sniff_time
+        FROM
+        (
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude,
+        device_id
+        FROM
+        app01_dnsinfo UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude,
+        device_id
+        FROM
+        app01_dnsinfonot
+        ) a
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null ">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_position,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+    </select>
+    <!--查询icmp攻击-->
+    <select id="getIcmpListprobe" resultType="com.linkelee.api.response.cvas.GetServerMapAllResponse">
+        SELECT
+        CONCAT(IFNULL( src_country, "中国"),src_region,src_city) src_position,
+        CONCAT(IFNULL( dst_country, "中国"),IFNULL( dst_region, "辽宁" ),IFNULL( dst_city, "大连")) dst_position,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        device_id,
+        src_latitude,
+        src_longitude,
+        "icmp" type,
+        max(sniff_time) sniff_time
+        FROM
+        app01_icmpinfo
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null ">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_position,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+    </select>
+    <!--查询smtp攻击-->
+    <select id="getSmtpListprobe" resultType="com.linkelee.api.response.cvas.GetServerMapAllResponse">
+        SELECT
+        CONCAT(IFNULL( src_country, "中国"),src_region,src_city) src_position,
+        CONCAT(IFNULL( dst_country, "中国"),IFNULL( dst_region, "辽宁" ),IFNULL( dst_city, "大连")) dst_position,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        src_latitude,
+        src_longitude,
+        "smtp" type,
+        device_id,
+        max(sniff_time) sniff_time
+        FROM
+        app01_smtpinfo
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null ">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_position,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+    </select>
+    <select id="getGJList" resultType="com.linkelee.api.response.cvas.GetServerMapAllResponse">
+        SELECT * FROM (
+        SELECT
+        CONCAT(src_country,src_region,src_city) src_position,
+        CONCAT(dst_country,dst_region,dst_city) dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_latitude,
+        src_longitude,
+        "threat" type,
+        device_id,
+        max(sniff_time) sniff_time
+        FROM
+        (
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_dnsinfo UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_ftpinfo UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_httpinfo UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_icmpinfo UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_smtpinfo UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_dnsinfonot
+        ) a
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_position,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+        )q
+        UNION ALL
+        SELECT * FROM
+        (SELECT
+        CONCAT(IFNULL( src_country, "中国"),src_region,src_city) src_position,
+        CONCAT(IFNULL( dst_country, "中国"),IFNULL( dst_region, "辽宁" ),IFNULL( dst_city, "大连")) dst_position,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        src_latitude,
+        src_longitude,
+        "ftp" type,
+        device_id,
+        max(sniff_time) sniff_time
+        FROM
+        app01_ftpinfo
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null ">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_position,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+        )w
+        UNION ALL
+        SELECT * FROM
+        (SELECT
+        CONCAT(IFNULL( src_country, "中国"),src_region,src_city) src_position,
+        CONCAT(IFNULL( dst_country, "中国"),IFNULL( dst_region, "辽宁" ),IFNULL( dst_city, "大连")) dst_position,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        src_latitude,
+        src_longitude,
+        "http" type,
+        device_id,
+        max(sniff_time) sniff_time
+        FROM
+        app01_httpinfo
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null ">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_position,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+        )e
+        UNION ALL
+        SELECT * FROM
+        ( SELECT
+        CONCAT(src_country,src_region,src_city) src_position,
+        CONCAT(dst_country,dst_region,dst_city) dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_latitude,
+        src_longitude,
+        "dns" type,
+        device_id,
+        max(sniff_time) sniff_time
+        FROM
+        (
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude,
+        device_id
+        FROM
+        app01_dnsinfo UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude,
+        device_id
+        FROM
+        app01_dnsinfonot
+        ) a
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null ">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_position,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+        )r
+        UNION ALL
+        SELECT * FROM
+        (SELECT
+        CONCAT(IFNULL( src_country, "中国"),src_region,src_city) src_position,
+        CONCAT(IFNULL( dst_country, "中国"),IFNULL( dst_region, "辽宁" ),IFNULL( dst_city, "大连")) dst_position,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        src_latitude,
+        src_longitude,
+        "icmp" type,
+        device_id,
+        max(sniff_time) sniff_time
+        FROM
+        app01_icmpinfo
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null ">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_position,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+        )t
+        UNION ALL
+        SELECT * FROM
+        (SELECT
+        CONCAT(IFNULL( src_country, "中国"),src_region,src_city) src_position,
+        CONCAT(IFNULL( dst_country, "中国"),IFNULL( dst_region, "辽宁" ),IFNULL( dst_city, "大连")) dst_position,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        src_latitude,
+        src_longitude,
+        "smtp" type,
+        device_id,
+        max(sniff_time) sniff_time
+        FROM
+        app01_smtpinfo
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        dst_latitude,
+        dst_longitude,
+        src_position,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+        )y
+    </select>
+    <select id="getWXGJList" resultType="com.linkelee.api.response.cvas.GetServerMapAllResponse">
+        SELECT * FROM(
+        SELECT
+        CONCAT(dst_country,dst_region,dst_city) dst_position,
+        CONCAT(src_country,src_region,src_city) src_position,
+        dst_latitude,
+        dst_longitude,
+        src_latitude,
+        src_longitude,
+        "dns" type,
+        device_id,
+        max( sniff_time ) sniff_time
+        FROM
+        (
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_dnsinfokuajing UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_dnsinfonot UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_dnsinfo
+        WHERE
+        threat IS NOT NULL UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_dnsinfonot
+        ) a
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        src_position,
+        dst_latitude,
+        dst_longitude,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+        )q
+        UNION ALL
+        SELECT * FROM (
+        SELECT
+        CONCAT(dst_country,dst_region,dst_city) dst_position,
+        CONCAT(src_country,src_region,src_city) src_position,
+        dst_latitude,
+        dst_longitude,
+        src_latitude,
+        src_longitude,
+        "ftp" type,
+        device_id,
+        max( sniff_time ) sniff_time
+        FROM
+        (
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_ftpinfokuajing UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_ftpinfo
+        WHERE
+        threat IS NOT NULL
+        ) a
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        src_position,
+        dst_latitude,
+        dst_longitude,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+        )w UNION ALL
+        SELECT * FROM (
+        SELECT
+        CONCAT(dst_country,dst_region,dst_city) dst_position,
+        CONCAT(src_country,src_region,src_city) src_position,
+        dst_latitude,
+        dst_longitude,
+        src_latitude,
+        src_longitude,
+        "http" type,
+        device_id,
+        max(sniff_time) sniff_time
+        FROM
+        (
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_httpinfokuajing UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_httpinfo
+        WHERE
+        threat IS NOT NULL
+        ) a
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        src_position,
+        dst_latitude,
+        dst_longitude,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+        )e UNION ALL
+        SELECT * FROM(
+        SELECT
+        CONCAT(dst_country,dst_region,dst_city) dst_position,
+        CONCAT(src_country,src_region,src_city) src_position,
+        dst_latitude,
+        dst_longitude,
+        src_latitude,
+        src_longitude,
+        "icmp" type,
+        device_id,
+        max(sniff_time) sniff_time
+        FROM
+        (
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_icmpinfokuajing UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_icmpinfo
+        WHERE
+        threat IS NOT NULL
+        ) a
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_position,
+        src_position,
+        dst_latitude,
+        dst_longitude,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+        )r UNION ALL
+        SELECT * FROM (
+        SELECT
+        CONCAT(dst_country,dst_region,dst_city) dst_position,
+        CONCAT(src_country,src_region,src_city) src_position,
+        dst_latitude,
+        dst_longitude,
+        src_latitude,
+        src_longitude,
+        "smtp" type,
+        device_id,
+        max(sniff_time) sniff_time
+        FROM
+        (
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_smtpinfokuajing UNION ALL
+        SELECT
+        sniff_time,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_smtpinfo
+        WHERE
+        threat IS NOT NULL
+        ) a
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+        </where>
+        GROUP BY
+        dst_country,
+        dst_region,
+        dst_city,
+        dst_latitude,
+        dst_longitude,
+        src_country,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+        )t UNION ALL
+        SELECT * FROM (
+        SELECT
+        CONCAT(dst_country,dst_region,dst_city) dst_position,
+        CONCAT(src_country,src_region,src_city) src_position,
+        dst_latitude,
+        dst_longitude,
+        src_latitude,
+        src_longitude,
+        "threat" type,
+        device_id,
+        max(sniff_time) sniff_time
+        FROM
+        (
+        SELECT
+        sniff_time,
+        threat,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_dnsinfo UNION ALL
+        SELECT
+        sniff_time,
+        threat,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_ftpinfo UNION ALL
+        SELECT
+        sniff_time,
+        threat,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_httpinfo UNION ALL
+        SELECT
+        sniff_time,
+        threat,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_icmpinfo UNION ALL
+        SELECT
+        sniff_time,
+        threat,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_smtpinfo UNION ALL
+        SELECT
+        sniff_time,
+        threat,
+        IFNULL( dst_country, "中国") dst_country,
+        IFNULL( dst_region, "辽宁" )dst_region,
+        IFNULL( dst_city, "大连")dst_city,
+        IFNULL( dst_latitude, 38.914 )dst_latitude,
+        IFNULL( dst_longitude, 121.614)dst_longitude,
+        IFNULL( src_country, "中国")src_country,
+        device_id,
+        src_region,
+        src_city,
+        src_latitude,
+        src_longitude
+        FROM
+        app01_dnsinfonot
+        ) a
+        <where>
+            1=1
+            <if test="startTime==null and endTime==null">AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )</if>
+            <if test="startTime!=null">AND sniff_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND sniff_time &lt;= #{endTime}</if>
+            <if test="probe!=null and probe.length>0">AND device_id IN
+                <foreach collection="probe" index="index" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND ( dst_latitude IS NOT NULL OR dst_longitude IS NOT NULL OR src_latitude IS NOT NULL OR src_longitude IS NOT NULL)
+            AND threat IS NOT NULL
+        </where>
+        GROUP BY
+        dst_position,
+        src_position,
+        dst_latitude,
+        dst_longitude,
+        src_latitude,
+        src_longitude
+        ORDER BY
+        sniff_time ASC
+        )y
+    </select>
+</mapper>

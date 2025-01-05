@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.linkelee.biz.mapper.cvas.BjlbMapper">
+
+	<!--报警列表确认按键-->
+    <update id="checkUpdate">
+		UPDATE app01_warninginfo
+		SET is_checked = '1'
+		WHERE
+			id = #{id}
+    </update>
+
+	<!--获取报警列表-->
+    <select id="getBjlb" resultType="com.linkelee.api.response.cvas.BjResponse">
+SELECT
+	a.host_name,
+	a.alarm_threshold,
+	a.operating_system,
+	a.intranet_ip,
+	a.network_ip,
+	a.purpose,
+	b.id,
+	b.threat,
+	b.threat_type,
+	case b.threat_level WHEN 1 THEN '高'   WHEN 2 THEN '中'  WHEN 3 THEN '低'END threat_level,
+	case b.is_checked WHEN 0 THEN '未确认'   WHEN 1 THEN '已确认' END is_checked
+FROM
+	 assets a
+  INNER JOIN app01_warninginfo b ON a.intranet_ip= b.src_ip
+		<where>
+			1=1
+			<if test="hostName!=null and hostName!=''">AND host_name like CONCAT('%',#{hostName},'%')  </if>
+			<if test="intranetIp!=null and intranetIp!=''">AND intranet_ip like CONCAT('%',#{intranetIp},'%')  </if>
+			<if test="networkIp!=null and networkIp!=''">AND network_ip like CONCAT('%',#{networkIp},'%')  </if>
+		</where>
+    </select>
+</mapper>

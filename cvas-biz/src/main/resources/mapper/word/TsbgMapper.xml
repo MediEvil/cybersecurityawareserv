@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.linkelee.biz.mapper.word.TsbgMapper">
+    <select id="getCountIpHttp" resultType="java.lang.String">
+        SELECT
+	        SUM( country_ip ) AS country_ip
+        FROM
+	       tsbg
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            AND type = '1'
+        </where>
+    </select>
+    <select id="getFVEYIpHttp" resultType="java.lang.String">
+        SELECT
+	        SUM( country_ip ) AS country_ip
+        FROM
+            tsbg
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            AND type = '1'
+            AND country IN ( '美国', '英国', '加拿大', '澳大利亚', '新西兰' )
+        </where>
+    </select>
+    <select id="getCountryHttp" resultType="com.linkelee.api.response.word.TsbgResponse">
+        SELECT
+            SUM( country_ip ) country_ip,
+            country
+        FROM
+           tsbg
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            AND type = '1'
+        </where>
+        GROUP BY
+           country
+        ORDER BY
+           country_ip DESC
+           limit 10
+    </select>
+    <select id="getCountIpDns" resultType="java.lang.String">
+        SELECT
+	        SUM( country_ip ) AS country_ip
+        FROM
+	       tsbg
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            AND type = '2'
+        </where>
+    </select>
+    <select id="getFVEYIpDns" resultType="java.lang.String">
+         SELECT
+	        SUM( country_ip ) AS country_ip
+        FROM
+            tsbg
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            AND type = '2'
+            AND country IN ( '美国', '英国', '加拿大', '澳大利亚', '新西兰' )
+        </where>
+    </select>
+    <select id="getCountryDns" resultType="com.linkelee.api.response.word.TsbgResponse">
+        SELECT
+            SUM( country_ip ) country_ip,
+            country
+        FROM
+            tsbg
+            <where>
+                1=1
+                <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+                <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+                AND type = '2'
+            </where>
+        GROUP BY
+            country
+        ORDER BY
+            country_ip DESC
+            limit 10
+    </select>
+    <select id="getCountIpIcmp" resultType="java.lang.String">
+        SELECT
+	        SUM( country_ip ) AS country_ip
+        FROM
+	       tsbg
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            AND type = '4'
+        </where>
+    </select>
+    <select id="getFVEYIpIcmp" resultType="java.lang.String">
+         SELECT
+	        SUM( country_ip ) AS country_ip
+        FROM
+            tsbg
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            AND type = '4'
+            AND country IN ( '美国', '英国', '加拿大', '澳大利亚', '新西兰' )
+        </where>
+    </select>
+    <select id="getCountryIcmp" resultType="com.linkelee.api.response.word.TsbgResponse">
+        SELECT
+            SUM( country_ip ) country_ip,
+            country
+        FROM
+            tsbg
+            <where>
+                1=1
+                <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+                <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+                AND type = '4'
+            </where>
+        GROUP BY
+            country
+        ORDER BY
+            country_ip DESC
+            limit 10
+    </select>
+    <select id="getCountIpFtp" resultType="java.lang.String">
+        SELECT
+	        SUM( country_ip ) AS country_ip
+        FROM
+	       tsbg
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            AND type = '3'
+        </where>
+    </select>
+    <select id="getFVEYIpFtp" resultType="java.lang.String">
+         SELECT
+	        SUM( country_ip ) AS country_ip
+        FROM
+            tsbg
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            AND type = '3'
+            AND country IN ( '美国', '英国', '加拿大', '澳大利亚', '新西兰' )
+        </where>
+    </select>
+    <select id="getCountryFtp" resultType="com.linkelee.api.response.word.TsbgResponse">
+        SELECT
+            SUM( country_ip ) country_ip,
+            country
+        FROM
+            tsbg
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            AND type = '3'
+        </where>
+        GROUP BY
+            country
+        ORDER BY
+            country_ip DESC
+            limit 10
+    </select>
+    <select id="getCountIpSmtp" resultType="java.lang.String">
+        SELECT
+	        SUM( country_ip ) AS country_ip
+        FROM
+	       tsbg
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            AND type = '5'
+        </where>
+    </select>
+    <select id="getFVEYIpSmtp" resultType="java.lang.String">
+        SELECT
+	        SUM( country_ip ) AS country_ip
+        FROM
+            tsbg
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            AND type = '5'
+            AND country IN ( '美国', '英国', '加拿大', '澳大利亚', '新西兰' )
+        </where>
+    </select>
+    <select id="getCountrySmtp" resultType="com.linkelee.api.response.word.TsbgResponse">
+        SELECT
+            SUM( country_ip ) country_ip,
+            country
+        FROM
+            tsbg
+            <where>
+                1=1
+                <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+                <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+                AND type = '5'
+            </where>
+        GROUP BY
+            country
+        ORDER BY
+            country_ip DESC
+            limit 10
+    </select>
+</mapper>

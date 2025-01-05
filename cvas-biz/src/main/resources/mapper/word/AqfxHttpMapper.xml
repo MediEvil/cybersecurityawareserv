@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.linkelee.biz.mapper.word.AqfxHttpMapper">
+    <select id="getcountIpAqfxHttp" resultType="java.lang.String">
+        SELECT
+            sum( count ) AS count
+        FROM
+            aqfx_http
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+        </where>
+    </select>
+    <select id="getcountryAqfxHttp" resultType="com.linkelee.api.response.word.AqfxHttpResponse">
+        SELECT
+            *
+        FROM
+            aqfx_http
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+        </where>
+        ORDER BY
+	        count DESC
+	    Limit 10
+    </select>
+    <select id="gettopThreatHttp" resultType="java.lang.String">
+        SELECT
+            threat_type
+        FROM
+            aqfx_http
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+        </where>
+        ORDER BY
+            count DESC
+            LIMIT 1
+    </select>
+    <select id="getcountryAqfxHttpTopOne" resultType="com.linkelee.api.response.word.AqfxHttpResponse">
+        SELECT
+            src_ip,
+            count
+        FROM
+            aqfx_http
+        <where>
+            1=1
+            <if test="threatType!=null">AND threat_type = #{threatType}</if>
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+        </where>
+        ORDER BY
+            count DESC
+    </select>
+    <select id="getcountryAqfxHttpCCTop" resultType="com.linkelee.api.response.word.AqfxHttpResponse">
+        SELECT
+            src_ip,
+            count
+        FROM
+            aqfx_http
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            and threat_type='C&amp;C节点'
+        </where>
+        ORDER BY
+	        count DESC
+	    Limit 10
+    </select>
+    <select id="getcountryAqfxHttpDYTop" resultType="com.linkelee.api.response.word.AqfxHttpResponse">
+        SELECT
+            src_ip,
+            count
+        FROM
+            aqfx_http
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            and threat_type='钓鱼网址'
+        </where>
+        ORDER BY
+	        count DESC
+	    Limit 10
+    </select>
+</mapper>

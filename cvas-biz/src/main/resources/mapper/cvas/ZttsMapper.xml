@@ -1,0 +1,740 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.linkelee.biz.mapper.cvas.ZttsMapper">
+
+	<!--总体态势页面:ICMP柱状图数据-->
+	<select id="getIcmpInfo" resultType="com.linkelee.api.response.cvas.ZttsCommResponse">
+		SELECT
+			dst_country,
+			count( 1 ) qty
+		FROM
+			app01_icmpinfo a
+		WHERE
+			sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+			AND dst_latitude IS NOT NULL
+			AND dst_longitude IS NOT NULL
+		GROUP BY
+			a.dst_country
+		ORDER BY
+			qty DESC
+			LIMIT 5
+    </select>
+
+	<!--总体态势页面:FTP柱状图数据-->
+	<select id="getFtpInfo" resultType="com.linkelee.api.response.cvas.ZttsCommResponse">
+		SELECT
+			dst_country,
+			count( 1 ) qty
+		FROM
+			app01_ftpinfo a
+		WHERE
+			 sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+			AND dst_latitude IS NOT NULL
+			AND dst_longitude IS NOT NULL
+		GROUP BY
+			a.dst_country
+		ORDER BY
+			qty DESC
+			LIMIT 5
+	</select>
+
+	<!--总体态势页面:SMTP柱状图数据-->
+	<select id="getSmtpInfo" resultType="com.linkelee.api.response.cvas.ZttsCommResponse">
+		SELECT
+			dst_country,
+			count( 1 ) qty
+		FROM
+			app01_smtpinfo a
+		WHERE
+			sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+			AND dst_latitude IS NOT NULL
+			AND dst_longitude IS NOT NULL
+		GROUP BY
+			a.dst_country
+		ORDER BY
+			qty DESC
+		LIMIT 5
+	</select>
+
+	<!--总体态势页面:HTTP柱状图数据-->
+	<select id="getHttpInfo" resultType="com.linkelee.api.response.cvas.ZttsCommResponse">
+		SELECT
+			dst_country,
+			count( 1 ) qty
+		FROM
+			app01_httpinfo a
+		WHERE
+			 sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+			AND dst_latitude IS NOT NULL
+			AND dst_longitude IS NOT NULL
+		GROUP BY
+			a.dst_country
+		ORDER BY
+			qty DESC
+		LIMIT 5
+	</select>
+
+	<!--总体态势页面:DNS柱状图数据-->
+	<select id="getDnsInfo" resultType="com.linkelee.api.response.cvas.ZttsCommResponse">
+	SELECT
+		dst_country,
+		count( 1 ) qty
+	FROM
+		app01_dnsinfo a
+	WHERE
+		 sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+		AND dst_latitude IS NOT NULL
+		AND dst_longitude IS NOT NULL
+	GROUP BY
+		a.dst_country
+	ORDER BY
+		qty DESC
+	LIMIT 5
+	</select>
+
+	<!--总体态势页面:威胁事件柱状图数据-->
+	<select id="wxsjList" resultType="com.linkelee.api.response.cvas.ZttsCommResponse">
+		SELECT
+			a.dst_country,
+			sum( sl ) qty
+		FROM
+			(
+			SELECT
+				dst_country,
+				count( 1 ) sl
+			FROM
+				app01_httpinfo
+			WHERE
+				threat IS NOT NULL
+				AND  sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+				AND dst_latitude IS NOT NULL
+				AND dst_longitude IS NOT NULL
+			GROUP BY
+				dst_country UNION ALL
+			SELECT
+				dst_country,
+				count( 1 ) sl
+			FROM
+				app01_ftpinfo
+			WHERE
+				threat IS NOT NULL
+				AND  sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+				AND dst_latitude IS NOT NULL
+				AND dst_longitude IS NOT NULL
+			GROUP BY
+				dst_country UNION ALL
+			SELECT
+				dst_country,
+				count( 1 ) sl
+			FROM
+				app01_smtpinfo
+			WHERE
+				threat IS NOT NULL
+				AND sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+				AND dst_latitude IS NOT NULL
+				AND dst_longitude IS NOT NULL
+			GROUP BY
+				dst_country UNION ALL
+			SELECT
+				dst_country,
+				count( 1 ) sl
+			FROM
+				app01_dnsinfo
+			WHERE
+				threat IS NOT NULL
+				AND  sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+				AND dst_latitude IS NOT NULL
+				AND dst_longitude IS NOT NULL
+			GROUP BY
+				dst_country UNION ALL
+			SELECT
+				dst_country,
+				count( 1 ) sl
+			FROM
+				app01_icmpinfo
+			WHERE
+				threat IS NOT NULL
+				AND  sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+				AND dst_latitude IS NOT NULL
+				AND dst_longitude IS NOT NULL
+			GROUP BY
+				dst_country
+			) a
+		GROUP BY
+			a.dst_country
+		ORDER BY
+			qty DESC
+			LIMIT 5
+	</select>
+
+
+	<!--获取DNS协议攻击飞线图（当天数据）-->
+	<select id="getDnsMap" resultType="com.linkelee.api.response.cvas.GetServerMapAllResponse">
+	  SELECT
+			dst_country,
+			dst_region,
+			dst_city,
+			dst_latitude,
+			dst_longitude,
+			src_country,
+			src_region,
+			src_city,
+			src_latitude,
+			src_longitude,
+			device_id,
+			"dns" type,
+			( SELECT id FROM server_type WHERE NAME = 'dns' ) server_id,
+			( SELECT NAME FROM server_type WHERE NAME = 'dns' ) server_name,
+			( SELECT line_color FROM server_type WHERE NAME = 'dns' ) line_color,
+			( SELECT button_color FROM server_type WHERE NAME = 'dns' ) button_color
+		FROM
+			(
+			SELECT
+				sniff_time,
+				IFNULL( dst_country, "未知" ) dst_country,
+				IFNULL( dst_region, "未知" ) dst_region,
+				IFNULL( dst_city, "未知" ) dst_city,
+				IFNULL( dst_latitude, 38.914 ) dst_latitude,
+				IFNULL( dst_longitude, 121.614 ) dst_longitude,
+				IFNULL( src_country, "未知" ) src_country,
+				src_region,
+				src_city,
+				src_latitude,
+				src_longitude,
+				device_id
+			FROM
+				app01_dnsinfo
+			WHERE
+				 sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+			UNION ALL
+			SELECT
+				sniff_time,
+				IFNULL( dst_country, "未知" ) dst_country,
+				IFNULL( dst_region, "未知" ) dst_region,
+				IFNULL( dst_city, "未知" ) dst_city,
+				IFNULL( dst_latitude, 38.914 ) dst_latitude,
+				IFNULL( dst_longitude, 121.614 ) dst_longitude,
+				IFNULL( src_country, "未知" ) src_country,
+				src_region,
+				src_city,
+				src_latitude,
+				src_longitude,
+				device_id
+			FROM
+				app01_dnsinfonot
+			WHERE
+				sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+		) a
+		WHERE
+			dst_latitude IS NOT NULL
+			AND dst_longitude IS NOT NULL
+		GROUP BY
+			dst_country,
+			dst_region,
+			dst_city,
+			dst_latitude,
+			dst_longitude,
+			src_country,
+			src_region,
+			src_city,
+			src_latitude,
+			src_longitude
+	</select>
+
+
+	<!--获取FTP协议攻击飞线图（当天数据）-->
+	<select id="getFtpMap" resultType="com.linkelee.api.response.cvas.GetServerMapAllResponse">
+		SELECT
+		    IFNULL( dst_country, "未知" ) dst_country,
+			IFNULL( dst_region, "未知" ) dst_region,
+			IFNULL( dst_city, "未知" ) dst_city,
+			IFNULL( dst_latitude, 38.914 ) dst_latitude,
+			IFNULL( dst_longitude, 121.614 ) dst_longitude,
+			IFNULL( src_country, "未知" ) src_country,
+			src_city,
+			src_latitude,
+			src_longitude,
+			device_id,
+			"ftp" type,
+			( SELECT id FROM server_type WHERE NAME = 'ftp' ) server_id,
+			( SELECT NAME FROM server_type WHERE NAME = 'ftp' ) server_name,
+			( SELECT line_color FROM server_type WHERE NAME = 'ftp' ) line_color,
+			( SELECT button_color FROM server_type WHERE NAME = 'ftp' ) button_color
+		FROM
+			app01_ftpinfo
+		WHERE
+			 sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+			AND dst_latitude IS NOT NULL
+			AND dst_longitude IS NOT NULL
+		GROUP BY
+			dst_country,
+			dst_region,
+			dst_city,
+			dst_latitude,
+			dst_longitude,
+			src_country,
+			src_region,
+			src_city,
+			src_latitude,
+			src_longitude
+	</select>
+
+
+	<!--获取HTTP协议攻击飞线图（当天数据）-->
+	<select id="getHttpMap" resultType="com.linkelee.api.response.cvas.GetServerMapAllResponse">
+		SELECT
+			IFNULL( dst_country, "未知" ) dst_country,
+			IFNULL( dst_region, "未知" ) dst_region,
+			IFNULL( dst_city, "未知" ) dst_city,
+			IFNULL( dst_latitude, 38.914 ) dst_latitude,
+			IFNULL( dst_longitude, 121.614 ) dst_longitude,
+			IFNULL( src_country, "未知" ) src_country,
+			src_region,
+			src_city,
+			src_latitude,
+			src_longitude,
+			"http" type,
+			device_id,
+			( SELECT id FROM server_type WHERE NAME = 'http' ) server_id,
+			( SELECT NAME FROM server_type WHERE NAME = 'http' ) server_name,
+			( SELECT line_color FROM server_type WHERE NAME = 'http' ) line_color,
+			( SELECT button_color FROM server_type WHERE NAME = 'http' ) button_color
+		FROM
+			app01_httpinfo
+		WHERE
+			 sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+			AND dst_latitude IS NOT NULL
+			AND dst_longitude IS NOT NULL
+		GROUP BY
+			dst_country,
+			dst_region,
+			dst_city,
+			dst_latitude,
+			dst_longitude,
+			src_country,
+			src_region,
+			src_city,
+			src_latitude,
+			src_longitude
+	</select>
+
+
+	<!--获取ICMP协议攻击飞线图（当天数据）-->
+	<select id="getIcmpMap" resultType="com.linkelee.api.response.cvas.GetServerMapAllResponse">
+		SELECT
+			IFNULL( dst_country, "未知" ) dst_country,
+			IFNULL( dst_region, "未知" ) dst_region,
+			IFNULL( dst_city, "未知" ) dst_city,
+			IFNULL( dst_latitude, 38.914 ) dst_latitude,
+			IFNULL( dst_longitude, 121.614 ) dst_longitude,
+			IFNULL( src_country, "未知" ) src_country,
+			src_region,
+			src_city,
+			src_latitude,
+			src_longitude,
+			device_id,
+			"dns" type,
+			( SELECT id FROM server_type WHERE NAME = 'icmp' ) server_id,
+			( SELECT NAME FROM server_type WHERE NAME = 'icmp' ) server_name,
+			( SELECT line_color FROM server_type WHERE NAME = 'icmp' ) line_color,
+			( SELECT button_color FROM server_type WHERE NAME = 'icmp' ) button_color
+		FROM
+			app01_icmpinfo
+		WHERE
+			 sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+			AND dst_latitude IS NOT NULL
+			AND dst_longitude IS NOT NULL
+		GROUP BY
+			dst_country,
+			dst_region,
+			dst_city,
+			dst_latitude,
+			dst_longitude,
+			src_country,
+			src_region,
+			src_city,
+			src_latitude,
+			src_longitude
+
+	</select>
+
+
+
+	<!--获取SMTP协议攻击飞线图（当天数据）-->
+	<select id="getSmtpMap" resultType="com.linkelee.api.response.cvas.GetServerMapAllResponse">
+		SELECT
+		    IFNULL( dst_country, "未知" ) dst_country,
+			IFNULL( dst_region, "未知" ) dst_region,
+			IFNULL( dst_city, "未知" ) dst_city,
+			IFNULL( dst_latitude, 38.914 ) dst_latitude,
+			IFNULL( dst_longitude, 121.614 ) dst_longitude,
+			IFNULL( src_country, "未知" ) src_country,
+			src_region,
+			src_city,
+			src_latitude,
+			src_longitude,
+			device_id,
+			"dns" type,
+			(select  id from server_type where name='smtp') server_id,
+			(select  name from server_type where name='smtp') server_name,
+			(select  line_color from server_type where name='smtp') line_color,
+			(select  button_color from server_type where name='smtp') button_color
+		FROM
+			app01_smtpinfo
+		WHERE
+			 sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+			AND dst_latitude IS NOT NULL
+			AND dst_longitude IS NOT NULL
+		GROUP BY
+			dst_country,
+			dst_region,
+			dst_city,
+			dst_latitude,
+			dst_longitude,
+			src_country,
+			src_region,
+			src_city,
+			src_latitude,
+			src_longitude
+	</select>
+
+
+	<!--获取威胁事件协议攻击飞线图（当天数据）-->
+	<select id="getThreatMap" resultType="com.linkelee.api.response.cvas.GetServerMapAllResponse">
+			 SELECT
+			dst_country,
+			dst_region,
+			dst_city,
+			dst_latitude,
+			dst_longitude,
+			src_country,
+			src_region,
+			src_city,
+			src_latitude,
+			src_longitude,
+			"threat" type,
+			device_id,
+			( SELECT id FROM server_type WHERE NAME = 'threat' ) server_id,
+			( SELECT NAME FROM server_type WHERE NAME = 'threat' ) server_name,
+			( SELECT line_color FROM server_type WHERE NAME = 'threat' ) line_color,
+			( SELECT button_color FROM server_type WHERE NAME = 'threat' ) button_color
+		FROM
+			(
+			SELECT
+				sniff_time,
+				threat,
+				IFNULL( dst_country, "未知" ) dst_country,
+				IFNULL( dst_region, "未知" ) dst_region,
+				IFNULL( dst_city, "未知" ) dst_city,
+				IFNULL( dst_latitude, 38.914 ) dst_latitude,
+				IFNULL( dst_longitude, 121.614 ) dst_longitude,
+				IFNULL( src_country, "未知" ) src_country,
+				device_id,
+				src_region,
+				src_city,
+				src_latitude,
+				src_longitude
+			FROM
+				app01_dnsinfo
+			WHERE
+				sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+				AND dst_latitude IS NOT NULL
+				AND dst_longitude IS NOT NULL UNION ALL
+			SELECT
+				sniff_time,
+				threat,
+				IFNULL( dst_country, "未知" ) dst_country,
+				IFNULL( dst_region, "未知" ) dst_region,
+				IFNULL( dst_city, "未知" ) dst_city,
+				IFNULL( dst_latitude, 38.914 ) dst_latitude,
+				IFNULL( dst_longitude, 121.614 ) dst_longitude,
+				IFNULL( src_country, "未知" ) src_country,
+				device_id,
+				src_region,
+				src_city,
+				src_latitude,
+				src_longitude
+			FROM
+				app01_ftpinfo
+			WHERE
+				sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+				AND dst_latitude IS NOT NULL
+				AND dst_longitude IS NOT NULL UNION ALL
+			SELECT
+				sniff_time,
+				threat,
+				IFNULL( dst_country, "未知" ) dst_country,
+				IFNULL( dst_region, "未知" ) dst_region,
+				IFNULL( dst_city, "未知" ) dst_city,
+				IFNULL( dst_latitude, 38.914 ) dst_latitude,
+				IFNULL( dst_longitude, 121.614 ) dst_longitude,
+				IFNULL( src_country, "未知" ) src_country,
+				device_id,
+				src_region,
+				src_city,
+				src_latitude,
+				src_longitude
+			FROM
+				app01_httpinfo
+			WHERE
+				sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+				AND dst_latitude IS NOT NULL
+				AND dst_longitude IS NOT NULL UNION ALL
+			SELECT
+				sniff_time,
+				threat,
+				IFNULL( dst_country, "未知" ) dst_country,
+				IFNULL( dst_region, "未知" ) dst_region,
+				IFNULL( dst_city, "未知" ) dst_city,
+				IFNULL( dst_latitude, 38.914 ) dst_latitude,
+				IFNULL( dst_longitude, 121.614 ) dst_longitude,
+				IFNULL( src_country, "未知" ) src_country,
+				device_id,
+				src_region,
+				src_city,
+				src_latitude,
+				src_longitude
+			FROM
+				app01_icmpinfo
+			WHERE
+				sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+				AND dst_latitude IS NOT NULL
+				AND dst_longitude IS NOT NULL UNION ALL
+			SELECT
+				sniff_time,
+				threat,
+				IFNULL( dst_country, "未知" ) dst_country,
+				IFNULL( dst_region, "未知" ) dst_region,
+				IFNULL( dst_city, "未知" ) dst_city,
+				IFNULL( dst_latitude, 38.914 ) dst_latitude,
+				IFNULL( dst_longitude, 121.614 ) dst_longitude,
+				IFNULL( src_country, "未知" ) src_country,
+				device_id,
+				src_region,
+				src_city,
+				src_latitude,
+				src_longitude
+			FROM
+				app01_smtpinfo
+			WHERE
+				sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+				AND dst_latitude IS NOT NULL
+				AND dst_longitude IS NOT NULL UNION ALL
+			SELECT
+				sniff_time,
+				threat,
+				IFNULL( dst_country, "未知" ) dst_country,
+				IFNULL( dst_region, "未知" ) dst_region,
+				IFNULL( dst_city, "未知" ) dst_city,
+				IFNULL( dst_latitude, 38.914 ) dst_latitude,
+				IFNULL( dst_longitude, 121.614 ) dst_longitude,
+				IFNULL( src_country, "未知" ) src_country,
+				device_id,
+				src_region,
+				src_city,
+				src_latitude,
+				src_longitude
+			FROM
+				app01_dnsinfonot
+			WHERE
+				sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+				AND dst_latitude IS NOT NULL
+				AND dst_longitude IS NOT NULL
+			) a
+		GROUP BY
+			dst_country,
+			dst_region,
+			dst_city,
+			dst_latitude,
+			dst_longitude,
+			src_country,
+			src_region,
+			src_city,
+			src_latitude,
+			src_longitude
+	</select>
+
+	<!--柱状图区域显示更多-->
+	<select id="getMore" resultType="com.linkelee.api.model.cvas.More">
+	  SELECT
+			dst_country,
+			MAX( CASE type WHEN 'icmp' THEN qty ELSE 0 END ) AS 'icmp',
+			MAX( CASE type WHEN 'ftp' THEN qty ELSE 0 END ) AS 'ftp',
+			MAX( CASE type WHEN 'http' THEN qty ELSE 0 END ) AS 'http',
+			MAX( CASE type WHEN 'smtp' THEN qty ELSE 0 END ) AS 'smtp',
+			MAX( CASE type WHEN 'dns' THEN qty ELSE 0 END ) AS 'dns',
+			MAX( CASE type WHEN 'threat' THEN qty ELSE 0 END ) AS 'threat'
+		FROM
+			(
+			SELECT
+				*
+			FROM
+				(
+				SELECT
+					'icmp' type,
+					dst_country,
+					count( 1 ) qty
+				FROM
+					app01_icmpinfo a
+				WHERE
+					sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+					AND dst_latitude IS NOT NULL
+					AND dst_longitude IS NOT NULL
+				GROUP BY
+					a.dst_country
+				ORDER BY
+					qty DESC
+				) icmp UNION ALL
+			SELECT
+				*
+			FROM
+				(
+				SELECT
+					'ftp' type,
+					dst_country,
+					count( 1 ) qty
+				FROM
+					app01_ftpinfo a
+				WHERE
+					sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+					AND dst_latitude IS NOT NULL
+					AND dst_longitude IS NOT NULL
+				GROUP BY
+					a.dst_country
+				ORDER BY
+					qty DESC
+				) ftp UNION ALL
+			SELECT
+				*
+			FROM
+				(
+				SELECT
+					'smtp' type,
+					dst_country,
+					count( 1 ) qty
+				FROM
+					app01_smtpinfo a
+				WHERE
+					sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+					AND dst_latitude IS NOT NULL
+					AND dst_longitude IS NOT NULL
+				GROUP BY
+					a.dst_country
+				ORDER BY
+					qty DESC
+				) smtp UNION ALL
+			SELECT
+				*
+			FROM
+				(
+				SELECT
+					'http' type,
+					dst_country,
+					count( 1 ) qty
+				FROM
+					app01_httpinfo a
+				WHERE
+					sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+					AND dst_latitude IS NOT NULL
+					AND dst_longitude IS NOT NULL
+				GROUP BY
+					a.dst_country
+				ORDER BY
+					qty DESC
+				) http UNION ALL
+			SELECT
+				*
+			FROM
+				(
+				SELECT
+					'dns' type,
+					dst_country,
+					count( 1 ) qty
+				FROM
+					app01_dnsinfo a
+				WHERE
+					sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+					AND dst_latitude IS NOT NULL
+					AND dst_longitude IS NOT NULL
+				GROUP BY
+					a.dst_country
+				ORDER BY
+					qty DESC
+				) dns UNION ALL
+			SELECT
+				*
+			FROM
+				(
+				SELECT
+					'threat' type,
+					a.dst_country,
+					sum( sl ) qty
+				FROM
+					(
+					SELECT
+						dst_country,
+						count( 1 ) sl
+					FROM
+						app01_httpinfo
+					WHERE
+						sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+						AND threat IS NOT NULL
+						AND dst_country IS NOT NULL
+					GROUP BY
+						dst_country UNION ALL
+					SELECT
+						dst_country,
+						count( 1 ) sl
+					FROM
+						app01_ftpinfo
+					WHERE
+						sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+						AND threat IS NOT NULL
+						AND dst_country IS NOT NULL
+					GROUP BY
+						dst_country UNION ALL
+					SELECT
+						dst_country,
+						count( 1 ) sl
+					FROM
+						app01_smtpinfo
+					WHERE
+						sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+						AND threat IS NOT NULL
+						AND dst_country IS NOT NULL
+					GROUP BY
+						dst_country UNION ALL
+					SELECT
+						dst_country,
+						count( 1 ) sl
+					FROM
+						app01_dnsinfo
+					WHERE
+						sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+						AND threat IS NOT NULL
+						AND dst_country IS NOT NULL
+					GROUP BY
+						dst_country UNION ALL
+					SELECT
+						dst_country,
+						count( 1 ) sl
+					FROM
+						app01_icmpinfo
+					WHERE
+						sniff_time > DATE_SUB( NOW( ), INTERVAL 1 HOUR )
+						AND threat IS NOT NULL
+						AND dst_country IS NOT NULL
+					GROUP BY
+						dst_country
+					) a
+				GROUP BY
+					a.dst_country
+				ORDER BY
+					qty DESC
+				) ff
+			) threat
+		GROUP BY
+			dst_country
+	</select>
+
+</mapper>

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.linkelee.biz.mapper.word.AqfxImplMapper">
+    <select id="getCountIcmp" resultType="com.linkelee.api.response.word.AqfxIcmpNWResponse">
+        SELECT
+            dst_ip,
+            SUM(pkts_qty) as pkts_qty
+        FROM
+            `aqfx_icmp_neiwang`
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+        </where>
+        GROUP BY
+            dst_ip
+        ORDER BY
+            pkts_qty DESC
+            LIMIT 10
+    </select>
+    <select id="getCountIcmpTopOne" resultType="com.linkelee.api.response.word.AqfxIcmpNWResponse">
+        SELECT
+            dst_ip,
+            SUM(qty) as qty
+        FROM
+            `aqfx_icmp_neiwang`
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+        </where>
+        GROUP BY
+            dst_ip
+        ORDER BY
+            qty DESC
+            LIMIT 10
+    </select>
+    <select id="getIcmpWWCount" resultType="java.lang.String">
+        SELECT
+            SUM(count) AS count
+        FROM
+            `aqfx_icmp_weiwang_threat`
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+        </where>
+    </select>
+    <select id="getThreatType" resultType="com.linkelee.api.response.word.AqfxIcmpThreatResponse">
+        SELECT
+            threat_type,
+            SUM( count ) AS count
+        FROM
+            `aqfx_icmp_weiwang_threat`
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+        </where>
+        GROUP BY
+            threat_type
+        ORDER BY
+        count DESC
+        LIMIT 10
+    </select>
+    <select id="getIcmpNWCcount" resultType="java.lang.String">
+        SELECT
+            SUM( count ) AS count
+        FROM
+            `aqfx_icmp_weiwang_nei_country`
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            and country is not null
+        </where>
+    </select>
+    <select id="getThreatTypeTop" resultType="com.linkelee.api.response.word.AqfxIcmpNWCResponse">
+        SELECT
+            country,
+            SUM( count ) AS count
+        FROM
+            `aqfx_icmp_weiwang_nei_country`
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            and country is not null
+        </where>
+        GROUP BY
+            country
+        ORDER BY
+            count DESC
+            limit 10
+    </select>
+    <select id="getIcmpWWCcount" resultType="java.lang.String">
+        SELECT
+            SUM( count ) AS count
+        FROM
+            `aqfx_icmp_weiwang_wai_country`
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            and country is not null
+        </where>
+    </select>
+    <select id="getWWCountryTop" resultType="com.linkelee.api.response.word.AqfxIcmpWWCResponse">
+        SELECT
+            country,
+            SUM( count ) AS count
+        FROM
+            `aqfx_icmp_weiwang_nei_country`
+        <where>
+            1=1
+            <if test="startTime!=null">AND data_time &gt;= #{startTime}</if>
+            <if test="endTime!=null">AND data_time &lt;= #{endTime}</if>
+            and country is not null
+        </where>
+        GROUP BY
+            country
+        ORDER BY
+            count DESC
+            limit 10
+    </select>
+</mapper>

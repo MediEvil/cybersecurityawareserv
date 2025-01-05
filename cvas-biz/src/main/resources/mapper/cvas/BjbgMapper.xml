@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.linkelee.biz.mapper.cvas.BjbgMapper">
+    <select id="getBjbgList" resultType="com.linkelee.api.response.cvas.GetBjbgResponse">
+        SELECT
+        sniff_time,
+        src_ip,
+        src_country,
+        dst_ip,
+        dst_country,
+        protocol,
+        threat,
+        threat_type,
+        threat_level
+        FROM
+        app01_warninginfo
+        <where>
+            1=1
+            <if test="sniffTimeBefore!=null">AND sniff_time>= #{sniffTimeBefore}</if>
+            <if test="sniffTimeAfter!=null">AND sniff_time &lt;= #{sniffTimeAfter}</if>
+            <if test="protocol!=null and protocol!=''">AND protocol like CONCAT('%',#{protocol},'%')  </if>
+            <if test="threat!=null and threat!=''">AND threat like CONCAT('%',#{threat},'%')  </if>
+
+            <!--<if test="protocol!=null and protocol!=''">AND protocol like #{protocol}</if>-->
+            <!--<if test="threat!=null and threat!=''">AND threat like #{threat}</if>-->
+            AND sniff_time &gt;= CURDATE()
+            AND sniff_time &lt; CURDATE() + INTERVAL 1 DAY
+        </where>
+        ORDER BY
+        threat_level ASC,
+        sniff_time DESC
+    </select>
+    <select id="getBjbgExcelList" resultType="com.linkelee.api.response.cvas.GetBjbgExcelResponse">
+        SELECT
+        sniff_time,
+        src_ip,
+        src_country,
+        dst_ip,
+        dst_country,
+        protocol,
+        threat,
+        threat_type,
+        CASE
+            WHEN threat_level = 1 THEN
+            '高'
+            WHEN threat_level = 2 THEN
+            '中'
+            WHEN threat_level = 3 THEN
+            '低'
+            END AS threat_level
+        FROM
+        app01_warninginfo
+        <where>
+            1=1
+            <if test="sniffTimeBefore!=null">AND sniff_time>= #{sniffTimeBefore}</if>
+            <if test="sniffTimeAfter!=null">AND sniff_time &lt;= #{sniffTimeAfter}</if>
+            <if test="protocol!=null and protocol!=''">AND protocol like CONCAT('%',#{protocol},'%')  </if>
+            <if test="threat!=null and threat!=''">AND threat like CONCAT('%',#{threat},'%')  </if>
+
+            <!--<if test="protocol!=null and protocol!=''">AND protocol like #{protocol}</if>-->
+            <!--<if test="threat!=null and threat!=''">AND threat like #{threat}</if>-->
+            AND sniff_time &gt;= CURDATE()
+            AND sniff_time &lt; CURDATE() + INTERVAL 1 DAY
+        </where>
+        ORDER BY
+        sniff_time DESC
+    </select>
+
+
+</mapper>

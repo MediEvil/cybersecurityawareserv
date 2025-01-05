@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.linkelee.biz.mapper.cvas.ZcglMapper">
+    <!--添加资产-->
+    <insert id="zcAdd">
+INSERT INTO assets ( host_name, cpuused, memory, storage, operating_system, host_type , alarm_threshold , intranet_ip, network_ip, purpose)
+VALUES
+	(#{hostName} ,#{cpuused},#{memory},#{storage},#{operatingSystem},#{hostType},#{alarmThreshold},#{intranetIp},#{networkIp},#{purpose})
+    </insert>
+
+    <!--删除资产-->
+    <update id="zcDel">
+       UPDATE assets SET is_del = '1' WHERE id = #{id}
+    </update>
+
+    <!--修改资产-->
+    <update id="zcUpdate">
+        UPDATE assets
+        <set>
+            is_del='0',
+            <if test="hostName!=null and hostName!=''" >host_name=#{hostName},</if>
+            <if test="cpuused!=null and cpuused!=''" >cpuused=#{cpuused},</if>
+            <if test="memory!=null and memory!=''" >memory=#{memory},</if>
+            <if test="storage!=null and storage!=''" >storage=#{storage},</if>
+            <if test="operatingSystem!=null and operatingSystem!=''" >operating_system=#{operatingSystem},</if>
+            <if test="hostType!=null and hostType!=''" >host_type=#{hostType},</if>
+            <if test="alarmThreshold!=null and alarmThreshold!=''" >alarm_threshold=#{alarmThreshold},</if>
+            <if test="intranetIp!=null and intranetIp!=''" >intranet_ip=#{intranetIp},</if>
+            <if test="networkIp!=null and networkIp!=''" >network_ip=#{networkIp},</if>
+            <if test="purpose!=null and purpose!=''" >purpose=#{purpose}</if>
+        </set>
+        WHERE
+            id = #{id}
+    </update>
+
+     <!--获取资产管理列表-->
+    <select id="getZclb" resultType="com.linkelee.api.response.cvas.ZcResponse">
+       SELECT
+            *
+        FROM
+            assets
+        <where>
+            1=1
+            <if test="hostName!=null and hostName!=''">AND host_name like CONCAT('%',#{hostName},'%')  </if>
+            <if test="intranetIp!=null and intranetIp!=''">AND intranet_ip like CONCAT('%',#{intranetIp},'%')  </if>
+            <if test="networkIp!=null and networkIp!=''">AND network_ip like CONCAT('%',#{networkIp},'%')  </if>
+            and  is_del = '0'
+        </where>
+    </select>
+    <select id="getZc" resultType="com.linkelee.api.response.cvas.ZcResponse">
+        select * from assets
+        where id=#{id}
+    </select>
+
+
+</mapper>

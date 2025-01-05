@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.linkelee.biz.mapper.cvas.XtglMapper">
+    <!--系统管理查询-->
+    <select id="getXtglList" resultType="com.linkelee.api.response.cvas.GetXtglResponse">
+           SELECT
+                '正常运行' AS xtzt,
+                username,
+                operation,
+                create_date,
+                ip
+            FROM
+                sys_log
+            WHERE
+                operation = '系统登录'
+            ORDER BY
+                create_date DESC
+    </select>
+</mapper>

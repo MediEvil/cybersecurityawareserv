@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.linkelee.biz.mapper.cvas.ProbeMapper">
+    <insert id="addProbe">
+        insert into probe(probe_num,probe_name,intranet_ip,network_ip,position,remark) VALUES
+        (#{probeNum},#{probeName},#{intranetIp},#{networkIp},#{position},#{remark})
+    </insert>
+    <update id="updateProbe">
+        update probe
+        <set>
+            <if test="probeNum!=null and probeNum!=''" >probe_num=#{probeNum},</if>
+            <if test="probeName!=null and probeName!=''" >probe_name=#{probeName},</if>
+            <if test="intranetIp!=null and intranetIp!=''" >intranet_ip=#{intranetIp},</if>
+            <if test="networkIp!=null and networkIp!=''" >network_ip=#{networkIp},</if>
+            <if test="position!=null and position!=''" >position=#{position},</if>
+            <if test="remark!=null and remark!=''" >remark=#{remark}</if>
+        </set>
+        WHERE
+        id=#{id}
+    </update>
+    <select id="getProbeList" resultType="com.linkelee.api.response.cvas.ProbeResponse">
+        SELECT * FROM `probe`
+        <where>
+            1=1
+            <if test="id!=null and id!=''">AND id = #{id}  </if>
+            <if test="probeNum!=null and probeNum!=''">AND probe_num = #{probeNum}  </if>
+        </where>
+    </select>
+    <select id="getProbe" resultType="com.linkelee.api.response.cvas.ProbeResponse">
+        select * FROM `probe`where id=#{id}
+    </select>
+</mapper>

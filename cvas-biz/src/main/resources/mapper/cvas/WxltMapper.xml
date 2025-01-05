@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.linkelee.biz.mapper.cvas.WxltMapper">
+
+    <select id="getLTDataList" resultType="com.linkelee.api.response.cvas.LtResponse">
+		  SELECT
+			A.local_ip,
+			IFNULL(A.src_country,"中国") src_country,
+			IFNULL(A.src_region,"辽宁") src_region,
+			IFNULL(A.src_city,"大连") src_city,
+			A.internet_ip,
+			A.dst_country,
+			A.dst_region,
+			A.dst_city
+		FROM
+			app01_case1guanlian A,
+			(
+			SELECT
+				local_ip,
+				internet_ip,
+				max( sniff_time ) time,
+				count( 1 ) qty
+			FROM
+				app01_case1guanlian
+			GROUP BY
+				local_ip,
+				internet_ip
+			ORDER BY
+				qty DESC
+			) B
+		WHERE
+			A.local_ip = B.local_ip
+			AND A.internet_ip = B.internet_ip
+			AND A.sniff_time = B.time
+    </select>
+
+    <select id="getICMPDetails" resultType="com.linkelee.api.response.cvas.lsListResponse">
+		SELECT
+			sniff_time,
+			`server`
+		FROM
+			app01_case1guanlian
+		WHERE
+			local_ip = #{localIp}
+			AND internet_ip = #{internetIp}
+			AND server = #{server}
+		ORDER BY
+			sniff_time DESC
+    </select>
+	<select id="getDnsDetails" resultType="com.linkelee.api.response.cvas.lsListResponse">
+SELECT
+				*
+		FROM
+			app01_case1guanlian
+		WHERE
+			local_ip = #{localIp}
+			AND internet_ip = #{internetIp}
+			AND server='dns'
+			ORDER BY sniff_time DESC
+			limit 10
+	</select>
+	<select id="getFtpDetails" resultType="com.linkelee.api.response.cvas.lsListResponse">
+		SELECT
+				*
+		FROM
+			app01_case1guanlian
+		WHERE
+			local_ip = #{localIp}
+			AND internet_ip = #{internetIp}
+			AND server='ftp'
+			ORDER BY sniff_time DESC
+			limit 10
+	</select>
+	<select id="icmpTime" resultType="java.lang.String">
+		SELECT
+				max( DATE_FORMAT( sniff_time, '%Y-%m-%d %H:%i:%S' ) )
+		FROM
+			app01_case1guanlian
+		WHERE
+			local_ip = #{localIp}
+			AND internet_ip = #{internetIp}
+			AND server='icmp'
+	</select>
+
+	<select id="FtpTime" resultType="java.lang.String">
+		SELECT
+				max( DATE_FORMAT( sniff_time, '%Y-%m-%d %H:%i:%S' ) )
+		FROM
+			app01_case1guanlian
+		WHERE
+			local_ip = #{localIp}
+			AND internet_ip = #{internetIp}
+			AND server='ftp'
+	</select>
+
+	<select id="DnsTime" resultType="java.lang.String">
+		SELECT
+				max( DATE_FORMAT( sniff_time, '%Y-%m-%d %H:%i:%S' ) )
+		FROM
+			app01_case1guanlian
+		WHERE
+			local_ip = #{localIp}
+			AND internet_ip = #{internetIp}
+			AND server='dns'
+	</select>
+	<select id="getServer" resultType="com.linkelee.api.response.cvas.LtResponse">
+		SELECT
+			DATE_FORMAT( sniff_time, '%Y-%m-%d %H:%i:%S' ) sniff_time,
+			local_ip,
+			src_country,
+			src_region,
+			src_city,
+			internet_ip,
+			dst_country,
+			dst_region,
+			dst_city,
+			SERVER
+		FROM
+			app01_case1guanlian
+		WHERE
+			local_ip = #{localIp}
+			AND internet_ip = #{internetIp}
+		ORDER BY
+			sniff_time ASC
+	</select>
+	<select id="getLTList" resultType="com.linkelee.api.response.cvas.LtResponse">
+		SELECT
+			local_ip,
+			CONCAT(IFNULL(src_country,"中国"),IFNULL(src_region,"辽宁"),IFNULL(src_city,"大连")) src_position,
+			internet_ip,
+			CONCAT(dst_country,dst_region,dst_city) dst_position,
+ 			count( 1 ) qty
+		FROM
+	  	    app01_case1guanlian
+	  	WHERE
+			DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )
+		GROUP BY
+		    local_ip,
+			internet_ip
+		ORDER BY qty DESC
+	</select>
+	<select id="getIPList" resultType="com.linkelee.api.response.cvas.LtResponse">
+		SELECT
+			DATE_FORMAT( sniff_time, '%Y-%m-%d %H:%i:%S' ) sniff_time,
+			local_ip,
+			internet_ip,
+			server
+		FROM
+			app01_case1guanlian
+		WHERE
+			local_ip = #{localIp}
+			AND internet_ip = #{internetIp}
+			AND DATE_FORMAT( sniff_time, '%Y-%m-%d' ) = DATE_FORMAT( now( ), '%Y-%m-%d' )
+		ORDER BY sniff_time ASC
+		LIMIT 35
+	</select>
+</mapper>
