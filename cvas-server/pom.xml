@@ -5,13 +5,13 @@
     <parent>
         <artifactId>cvas</artifactId>
         <groupId>com.linkelee</groupId>
-        <version>1.0.0-SNAPSHOT</version>
+        <version>${revision}</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.linkelee</groupId>
     <artifactId>cvas-server</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>${revision}</version>
     <packaging>jar</packaging>
     <description>boot single api by linkeleee</description>
 
@@ -20,14 +20,14 @@
         <dependency>
             <groupId>com.linkelee</groupId>
             <artifactId>cvas-api</artifactId>
-            <version>${boot.single.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <!--bootsingle 业务依赖-->
         <dependency>
             <groupId>com.linkelee</groupId>
             <artifactId>cvas-biz</artifactId>
-            <version>${boot.single.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <!--mysql 依赖-->
@@ -123,6 +123,11 @@
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus</artifactId>
             <version>${mybatisplus.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>dynamic-datasource-spring-boot-starter</artifactId>
+            <version>${dynamic-datasource.version}</version>
         </dependency>
 
         <dependency>

@@ -46,16 +46,16 @@ public class SysMenuController extends AbstractController {
 		String mapUrl="";
 		//在线版本地图
 		if("1".equals(mapType.getType())){
-			mapUrl="common/offline-map/home";
+			mapUrl="common/dashboard/index";
+		}
+		//离线版本地图
+		if("2".equals(mapType.getType())){
+			mapUrl="common/offline/index";
 		}
 //		//离线版本地图
 //		if("2".equals(mapType.getType())){
-//			mapUrl="common/offline/index";
+//			mapUrl="common/offline-map/home";
 //		}
-		//离线版本地图
-		if("2".equals(mapType.getType())){
-			mapUrl="common/offline-map/home";
-		}
 		List<SysMenu> menuList = sysMenuService.getUserMenuList(getUserId());
 		Set<String> permissions = shiroService.getUserPermissions(getUserId());
 		return JsonResult.ok().put("menuList", menuList).put("permissions", permissions).put("mapUrl",mapUrl);

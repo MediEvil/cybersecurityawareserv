@@ -5,14 +5,14 @@
     <parent>
         <artifactId>cvas</artifactId>
         <groupId>com.linkelee</groupId>
-        <version>1.0.0-SNAPSHOT</version>
+        <version>${revision}</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
 
     <groupId>com.linkelee</groupId>
     <artifactId>cvas-api</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>${revision}</version>
     <description>boot single api by linkeleee</description>
 
     <dependencies>
@@ -89,6 +89,11 @@
                     <artifactId>mybatis-plus-generator</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>dynamic-datasource-spring-boot-starter</artifactId>
+            <version>${dynamic-datasource.version}</version>
         </dependency>
 
         <!--swagger 依赖-->

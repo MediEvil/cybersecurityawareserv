@@ -14,7 +14,7 @@ public class CvasTask {
     /**
      * 每30分钟执行一次添加缓存中
      */
-    @Scheduled(cron = "0 */30 * * * ?")
+    @Scheduled(cron = "0 * * * * ?")
     private void zz_data() {
         ZttsDataUtils zttsDataUtils = new ZttsDataUtils();
         //总体态势页面--ICMP柱状图数据

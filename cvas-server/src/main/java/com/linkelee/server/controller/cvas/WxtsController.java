@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/wxts")
+@RequestMapping("/wSummary")
 public class WxtsController {
 
     @Autowired
@@ -22,7 +22,7 @@ public class WxtsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/icmp")
+    @GetMapping("/icmp")
     public Map ICMP() {
         JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getWxtsICMP"));
 
@@ -34,7 +34,7 @@ public class WxtsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/http")
+    @GetMapping("/http")
     public Map HTTP() {
         JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getWxtsHTTP"));
 
@@ -46,7 +46,7 @@ public class WxtsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/ftp")
+    @GetMapping("/ftp")
     public Map FTP() {
         JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getWxtsFTP"));
 
@@ -58,7 +58,7 @@ public class WxtsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/smtp")
+    @GetMapping("/smtp")
     public Map SMTP() {
         JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getWxtsSMTP"));
 
@@ -70,7 +70,7 @@ public class WxtsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/dns")
+    @GetMapping("/dns")
     public Map DNS() {
         JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getWxtsDNS"));
 
@@ -82,7 +82,7 @@ public class WxtsController {
      *
      * @return JsonResultgetWxsjWXSJ
      */
-    @PostMapping("/wxsj")
+    @GetMapping("/wxsj")
     public Map WXSJ() {
         if (redisUtils.get("getWxtsWXSJ") == null || redisUtils.get("getWxtsWXSJ") == "") {
             JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getWxtsWXSJNull"));
@@ -99,7 +99,7 @@ public class WxtsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/more")
+    @GetMapping("/more")
     public Map more() {
         JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getWxtsMore"));
 
@@ -111,7 +111,7 @@ public class WxtsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/getAllFlyLatitudeLongitude")
+    @GetMapping("/getAllFlyLatitudeLongitude")
     public Map getALLFlyLatitudeLongitude() {
         JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getWxtsALLFlyLatitudeLongitude"));
 
@@ -123,7 +123,7 @@ public class WxtsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/getAllFlyLatitudeLongitudeLocal")
+    @GetMapping("/getAllFlyLatitudeLongitudeLocal")
     public Map getALLFlyLatitudeLongitudeLocal() {
         JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getWxtsALLFlyLatitudeLongitudeLocal"));
 

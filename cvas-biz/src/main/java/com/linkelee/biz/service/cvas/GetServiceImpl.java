@@ -25,6 +25,7 @@ import java.util.List;
  * @Date: 2021/11/15 14:12
  * @Version: v1.0
  */
+@Deprecated
 @DataSource("slave2")
 @Service("ServerService")
 public class GetServiceImpl extends ServiceImpl<GetServerMapper, ServerType> implements ServerService {

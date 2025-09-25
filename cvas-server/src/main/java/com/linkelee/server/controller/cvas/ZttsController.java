@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 @RestController
-@RequestMapping("/ztts")
+@RequestMapping("/zttsSummary")
 public class ZttsController {
 
 
@@ -50,7 +50,7 @@ public class ZttsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/icmp")
+    @GetMapping("/icmp")
     public Map icmp() {
         if (redisUtils.get("getZttsIcmp") == "" || redisUtils.get("getZttsIcmp") == null) {
             JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getZttsIcmpNull"));
@@ -66,7 +66,7 @@ public class ZttsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/ftp")
+    @GetMapping("/ftp")
     public Map ftp() {
         if (redisUtils.get("getZttsFtp") == "" || redisUtils.get("getZttsFtp") == null) {
             JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getZttsFtpNull"));
@@ -82,7 +82,7 @@ public class ZttsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/smtp")
+    @GetMapping("/smtp")
     public Map smtp() {
         if (redisUtils.get("getZttsSmtp") == null || redisUtils.get("getZttsSmtp") == "") {
             JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getZttsSmtpNull"));
@@ -98,7 +98,7 @@ public class ZttsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/http")
+    @GetMapping("/http")
     public Map http() {
         if (redisUtils.get("getZttsHttp") == null || redisUtils.get("getZttsHttp") == "") {
             JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getZttsHttpNull"));
@@ -115,7 +115,7 @@ public class ZttsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/dns")
+    @GetMapping("/dns")
     public Map dns() {
         if (redisUtils.get("getZttsDns") == null || redisUtils.get("getZttsDns") == "") {
             JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getZttsDnsNull"));
@@ -131,7 +131,7 @@ public class ZttsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/wxsj")
+    @GetMapping("/wxsj")
     public Map wxsj() {
         if (redisUtils.get("getZttsWxsj") == null || redisUtils.get("getZttsWxsj") == "") {
             JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getZttsWxsjNull"));
@@ -148,7 +148,7 @@ public class ZttsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/more")
+    @GetMapping("/more")
     public Map more() {
         JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getZttsMore"));
 
@@ -160,7 +160,7 @@ public class ZttsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/getAllFlyLatitudeLongitude")
+    @GetMapping("/getAllFlyLatitudeLongitude")
     public JsonResult getALLFlyLatitudeLongitude() {
         JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getZttsALLFlyLatitudeLongitude"));
         return JsonResult.ok().put("data", jsonObject);
@@ -172,7 +172,7 @@ public class ZttsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/getAllFlyLatitudeLongitudeLocal")
+    @GetMapping("/getAllFlyLatitudeLongitudeLocal")
     public JsonResult getALLFlyLatitudeLongitudeLocal() {
         JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("getZttsALLFlyLatitudeLongitudeLocal"));
         return JsonResult.ok().put("data", jsonObject);
@@ -183,7 +183,7 @@ public class ZttsController {
      *
      * @return JsonResult
      */
-    @PostMapping("/getServer")
+    @GetMapping("/getServer")
     public Map getServer() {
         JSONObject jsonObject = (JSONObject) JSON.parse(redisUtils.get("serverTypeList"));
 

@@ -17,6 +17,7 @@ import java.util.List;
  * @Date: 2021/11/15 14:17
  * @Version: v1.0
  */
+@Deprecated
 public interface GetServerMapper extends BaseMapper<ServerType> {
 
     List<ServerType> getServer();
